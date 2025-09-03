@@ -1,0 +1,47 @@
+# Maven
+target/
+!target/*.jar
+!target/classes/
+!target/test-classes/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# Logs
+*.log
+logs/
+
+# Documentation
+README.md
+*.md
+docs/
+
+# Test files
+src/test/
+**/test/
+**/tests/
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# Other
+*.tmp
+*.temp
+*.swp
+*.swo
+*~ 

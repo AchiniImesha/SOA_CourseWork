@@ -1,0 +1,225 @@
+{
+	"info": {
+		"_postman_id": "payments-service-collection",
+		"name": "GlobalBooks Payments Service",
+		"description": "API collection for testing the Payments Service endpoints",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Health Check",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8082/payments/health",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8082",
+					"path": [
+						"payments",
+						"health"
+					]
+				},
+				"description": "Check if the payments service is running"
+			},
+			"response": []
+		},
+		{
+			"name": "Get All Payments",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8082/payments",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8082",
+					"path": [
+						"payments"
+					]
+				},
+				"description": "Retrieve all payments from the system"
+			},
+			"response": []
+		},
+		{
+			"name": "Get Payment by ID",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8082/payments/1",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8082",
+					"path": [
+						"payments",
+						"1"
+					]
+				},
+				"description": "Retrieve a specific payment by its ID"
+			},
+			"response": []
+		},
+		{
+			"name": "Get Payment by Order ID",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8082/payments/order/ORD-001",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8082",
+					"path": [
+						"payments",
+						"order",
+						"ORD-001"
+					]
+				},
+				"description": "Retrieve a payment by its order ID"
+			},
+			"response": []
+		},
+		{
+			"name": "Get Payments by Customer ID",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8082/payments/customer/CUST-001",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8082",
+					"path": [
+						"payments",
+						"customer",
+						"CUST-001"
+					]
+				},
+				"description": "Retrieve all payments for a specific customer"
+			},
+			"response": []
+		},
+		{
+			"name": "Process Payment - Success",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"orderId\": \"TEST-001\",\n  \"customerId\": \"TEST-CUST\",\n  \"amount\": 50.00,\n  \"paymentMethod\": \"CREDIT_CARD\",\n  \"cardNumber\": \"4111111111111111\",\n  \"cardHolderName\": \"Test User\",\n  \"expiryDate\": \"12/25\",\n  \"cvv\": \"123\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8082/payments/process",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8082",
+					"path": [
+						"payments",
+						"process"
+					]
+				},
+				"description": "Process a payment that should succeed (amount <= 1000)"
+			},
+			"response": []
+		},
+		{
+			"name": "Process Payment - Failure",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"orderId\": \"TEST-002\",\n  \"customerId\": \"TEST-CUST\",\n  \"amount\": 1500.00,\n  \"paymentMethod\": \"CREDIT_CARD\",\n  \"cardNumber\": \"4111111111111111\",\n  \"cardHolderName\": \"Test User\",\n  \"expiryDate\": \"12/25\",\n  \"cvv\": \"123\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8082/payments/process",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8082",
+					"path": [
+						"payments",
+						"process"
+					]
+				},
+				"description": "Process a payment that should fail (amount > 1000)"
+			},
+			"response": []
+		},
+		{
+			"name": "Refund Payment",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8082/payments/1/refund",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8082",
+					"path": [
+						"payments",
+						"1",
+						"refund"
+					]
+				},
+				"description": "Refund a completed payment"
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8082",
+			"type": "string"
+		}
+	]
+} 

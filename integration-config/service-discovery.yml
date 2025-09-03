@@ -1,0 +1,148 @@
+# GlobalBooks Inc. - Service Discovery Configuration
+# Centralized service discovery for all microservices
+
+service-discovery:
+  # Service Registry Configuration
+  registry:
+    type: eureka  # or consul, zookeeper
+    enabled: true
+    host: ${EUREKA_HOST:localhost}
+    port: ${EUREKA_PORT:8761}
+    context-path: /eureka
+    
+    # Service Registration
+    registration:
+      enabled: true
+      prefer-ip-address: true
+      instance-id: ${spring.application.name}:${server.port}
+      
+    # Service Fetch
+    fetch:
+      enabled: true
+      registry-fetch-interval-seconds: 30
+      
+    # Heartbeat
+    heartbeat:
+      enabled: true
+      renewal-interval-in-seconds: 30
+      renewal-threshold-in-seconds: 90
+
+# Service Definitions
+services:
+  # Catalog Service
+  catalog-service:
+    name: catalog-service
+    port: 8080
+    context-path: /catalog-service
+    health-check: /actuator/health
+    endpoints:
+      - /catalog-service/CatalogService
+      - /catalog-service/CatalogService?wsdl
+      - /h2-console
+    capabilities:
+      - soap
+      - rest
+      - database
+    
+  # Orders Service
+  orders-service:
+    name: orders-service
+    port: 8081
+    context-path: /orders
+    health-check: /actuator/health
+    endpoints:
+      - /api/v1/orders
+      - /oauth2/token
+      - /actuator
+    capabilities:
+      - rest
+      - oauth2
+      - database
+    
+  # Payments Service
+  payments-service:
+    name: payments-service
+    port: 8082
+    context-path: /payments
+    health-check: /actuator/health
+    endpoints:
+      - /api/v1/payments
+      - /actuator
+    capabilities:
+      - rest
+      - database
+      - payment-gateway
+    
+  # Shipping Service
+  shipping-service:
+    name: shipping-service
+    port: 8083
+    context-path: /shipping
+    health-check: /actuator/health
+    endpoints:
+      - /api/v1/shipping
+      - /actuator
+    capabilities:
+      - rest
+      - database
+      - carrier-integration
+
+# Service Communication
+communication:
+  # Load Balancing
+  load-balancing:
+    type: round-robin  # or random, weighted
+    enabled: true
+    
+  # Circuit Breaker
+  circuit-breaker:
+    enabled: true
+    failure-threshold: 5
+    recovery-timeout: 60000
+    half-open-state: true
+    
+  # Retry Policy
+  retry:
+    enabled: true
+    max-attempts: 3
+    backoff:
+      initial-interval: 1000
+      multiplier: 2.0
+      max-interval: 10000
+      
+  # Timeout Configuration
+  timeout:
+    connection: 5000
+    read: 10000
+    write: 10000
+
+# Health Check Configuration
+health-checks:
+  # Service Health
+  service:
+    enabled: true
+    interval: 30000
+    timeout: 5000
+    retries: 3
+    
+  # Dependency Health
+  dependencies:
+    database:
+      enabled: true
+      interval: 30000
+    rabbitmq:
+      enabled: true
+      interval: 30000
+    external-services:
+      enabled: true
+      interval: 60000
+
+# Service Mesh Configuration (Optional)
+service-mesh:
+  enabled: false
+  type: istio  # or linkerd, consul-connect
+  sidecar:
+    enabled: false
+    resources:
+      cpu: 100m
+      memory: 128Mi 

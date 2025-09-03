@@ -1,0 +1,280 @@
+# GlobalBooks Inc. - Integration Overview Configuration
+# Centralized configuration for all integration components
+
+integration:
+  # Integration Architecture Overview
+  architecture:
+    pattern: event-driven-microservices
+    communication: asynchronous-message-queuing
+    service-discovery: client-side-discovery
+    api-gateway: centralized-routing
+    
+  # Integration Components
+  components:
+    # Message Broker
+    message-broker:
+      type: rabbitmq
+      version: 3.11
+      purpose: asynchronous-communication
+      features:
+        - reliable-message-delivery
+        - dead-letter-queues
+        - message-routing
+        - flow-control
+        
+    # Service Discovery
+    service-discovery:
+      type: eureka
+      purpose: service-registration-and-discovery
+      features:
+        - service-registration
+        - health-checking
+        - load-balancing
+        - failover
+        
+    # API Gateway
+    api-gateway:
+      type: spring-cloud-gateway
+      purpose: centralized-api-management
+      features:
+        - routing
+        - authentication
+        - rate-limiting
+        - circuit-breaking
+        - monitoring
+        
+    # Circuit Breaker
+    circuit-breaker:
+      type: resilience4j
+      purpose: fault-tolerance
+      features:
+        - failure-detection
+        - automatic-recovery
+        - fallback-mechanisms
+        - monitoring
+
+# Service Integration Patterns
+integration-patterns:
+  # Request-Response Pattern
+  request-response:
+    description: Synchronous communication between services
+    use-cases:
+      - order-validation
+      - inventory-check
+      - payment-authorization
+    implementation: rest-api-calls
+    
+  # Publish-Subscribe Pattern
+  publish-subscribe:
+    description: Asynchronous event broadcasting
+    use-cases:
+      - order-created-events
+      - payment-processed-events
+      - shipping-updated-events
+    implementation: rabbitmq-exchanges
+    
+  # Event Sourcing Pattern
+  event-sourcing:
+    description: Store all events for audit and replay
+    use-cases:
+      - order-history
+      - payment-tracking
+      - shipping-timeline
+    implementation: event-store
+    
+  # Saga Pattern
+  saga:
+    description: Distributed transaction management
+    use-cases:
+      - order-fulfillment
+      - payment-processing
+      - shipping-coordination
+    implementation: choreography-based
+
+# Message Flow Configuration
+message-flows:
+  # Order Processing Flow
+  order-processing:
+    trigger: order-created
+    sequence:
+      1: validate-inventory
+      2: process-payment
+      3: create-shipping
+      4: send-confirmation
+    error-handling:
+      - rollback-on-failure
+      - retry-with-backoff
+      - dead-letter-queues
+      
+  # Payment Processing Flow
+  payment-processing:
+    trigger: payment-requested
+    sequence:
+      1: validate-payment-data
+      2: process-payment-gateway
+      3: update-order-status
+      4: notify-shipping-service
+    error-handling:
+      - payment-failure-queue
+      - retry-mechanism
+      - customer-notification
+      
+  # Shipping Processing Flow
+  shipping-processing:
+    trigger: shipping-requested
+    sequence:
+      1: calculate-shipping-cost
+      2: select-carrier
+      3: create-shipment
+      4: generate-tracking
+    error-handling:
+      - shipping-failure-queue
+      - alternative-carrier-selection
+      - manual-intervention
+
+# Error Handling Strategy
+error-handling:
+  # Retry Policy
+  retry:
+    enabled: true
+    max-attempts: 3
+    backoff-strategy: exponential
+    initial-delay: 1000
+    max-delay: 10000
+    
+  # Dead Letter Queues
+  dead-letter-queues:
+    enabled: true
+    naming-pattern: "{service-name}-dlq"
+    message-ttl: 86400000  # 24 hours
+    max-length: 10000
+    
+  # Circuit Breaker
+  circuit-breaker:
+    enabled: true
+    failure-threshold: 5
+    recovery-timeout: 60000
+    half-open-state: true
+    
+  # Fallback Mechanisms
+  fallback:
+    enabled: true
+    strategies:
+      - cached-response
+      - default-values
+      - degraded-service
+      - user-notification
+
+# Monitoring and Observability
+monitoring:
+  # Metrics Collection
+  metrics:
+    enabled: true
+    types:
+      - business-metrics
+      - technical-metrics
+      - infrastructure-metrics
+    collection:
+      - prometheus
+      - grafana
+      - elasticsearch
+      
+  # Distributed Tracing
+  tracing:
+    enabled: true
+    implementation: sleuth-zipkin
+    sampling-rate: 0.1
+    trace-id-propagation: true
+    
+  # Logging
+  logging:
+    enabled: true
+    level: INFO
+    aggregation: centralized
+    storage: elasticsearch
+    retention: 30-days
+    
+  # Health Checks
+  health-checks:
+    enabled: true
+    endpoints: /actuator/health
+    dependencies:
+      - database
+      - message-broker
+      - external-services
+    interval: 30000
+
+# Security Configuration
+security:
+  # Authentication
+  authentication:
+    type: oauth2-jwt
+    provider: keycloak
+    token-validation: centralized
+    
+  # Authorization
+  authorization:
+    type: role-based
+    enforcement: service-level
+    audit-logging: enabled
+    
+  # Data Protection
+  data-protection:
+    encryption: at-rest-and-in-transit
+    masking: sensitive-data
+    compliance: gdpr-sox
+
+# Performance Configuration
+performance:
+  # Connection Pooling
+  connection-pooling:
+    database: hikaricp
+    message-broker: amqp-connection-pool
+    http-client: apache-http-client
+    
+  # Caching
+  caching:
+    enabled: true
+    types:
+      - local-cache
+      - distributed-cache
+    strategies:
+      - write-through
+      - write-behind
+      - cache-aside
+      
+  # Async Processing
+  async-processing:
+    enabled: true
+    thread-pool: configurable
+    queue-capacity: 1000
+    timeout: 30000
+
+# Deployment Configuration
+deployment:
+  # Environment-Specific
+  environments:
+    development:
+      scaling: single-instance
+      monitoring: basic
+      security: relaxed
+      
+    staging:
+      scaling: multiple-instances
+      monitoring: enhanced
+      security: production-like
+      
+    production:
+      scaling: auto-scaling
+      monitoring: comprehensive
+      security: strict
+      
+  # Container Configuration
+  containers:
+    base-image: openjdk:11-jre-slim
+    resources:
+      cpu: 500m
+      memory: 1Gi
+    health-checks: enabled
+    readiness-probes: enabled
+    liveness-probes: enabled 

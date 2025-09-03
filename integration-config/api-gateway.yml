@@ -1,0 +1,233 @@
+# GlobalBooks Inc. - API Gateway Configuration
+# Centralized API Gateway for all microservices
+
+api-gateway:
+  # Gateway Configuration
+  server:
+    port: 8080
+    context-path: /api-gateway
+    
+  # Service Routing
+  routes:
+    # Catalog Service Routes
+    catalog-service:
+      id: catalog-service-route
+      uri: lb://catalog-service
+      predicates:
+        - Path=/catalog/**
+      filters:
+        - StripPrefix=1
+        - name: CircuitBreaker
+          args:
+            name: catalog-circuit-breaker
+            fallbackUri: forward:/fallback/catalog
+      metadata:
+        service-name: catalog-service
+        service-type: soap
+        version: v1
+        
+    # Orders Service Routes
+    orders-service:
+      id: orders-service-route
+      uri: lb://orders-service
+      predicates:
+        - Path=/orders/**
+      filters:
+        - StripPrefix=1
+        - name: CircuitBreaker
+          args:
+            name: orders-circuit-breaker
+            fallbackUri: forward:/fallback/orders
+        - name: RequestRateLimiter
+          args:
+            redis-rate-limiter.replenishRate: 10
+            redis-rate-limiter.burstCapacity: 20
+      metadata:
+        service-name: orders-service
+        service-type: rest
+        version: v1
+        requires-auth: true
+        
+    # Payments Service Routes
+    payments-service:
+      id: payments-service-route
+      uri: lb://payments-service
+      predicates:
+        - Path=/payments/**
+      filters:
+        - StripPrefix=1
+        - name: CircuitBreaker
+          args:
+            name: payments-circuit-breaker
+            fallbackUri: forward:/fallback/payments
+        - name: RequestRateLimiter
+          args:
+            redis-rate-limiter.replenishRate: 5
+            redis-rate-limiter.burstCapacity: 10
+      metadata:
+        service-name: payments-service
+        service-type: rest
+        version: v1
+        requires-auth: true
+        
+    # Shipping Service Routes
+    shipping-service:
+      id: shipping-service-route
+      uri: lb://shipping-service
+      predicates:
+        - Path=/shipping/**
+      filters:
+        - StripPrefix=1
+        - name: CircuitBreaker
+          args:
+            name: shipping-circuit-breaker
+            fallbackUri: forward:/fallback/shipping
+        - name: RequestRateLimiter
+          args:
+            redis-rate-limiter.replenishRate: 15
+            redis-rate-limiter.burstCapacity: 30
+      metadata:
+        service-name: shipping-service
+        service-type: rest
+        version: v1
+        requires-auth: true
+
+# Security Configuration
+security:
+  # OAuth2 Configuration
+  oauth2:
+    enabled: true
+    resource-server:
+      jwt:
+        issuer-uri: http://localhost:8080/auth/realms/globalbooks
+        jwk-set-uri: http://localhost:8080/auth/realms/globalbooks/protocol/openid-connect/certs
+        
+  # CORS Configuration
+  cors:
+    allowed-origins:
+      - http://localhost:3000
+      - https://globalbooks.com
+    allowed-methods: [GET, POST, PUT, DELETE, OPTIONS]
+    allowed-headers: ["*"]
+    allow-credentials: true
+    max-age: 3600
+    
+  # Rate Limiting
+  rate-limiting:
+    enabled: true
+    redis:
+      host: localhost
+      port: 6379
+    default-limits:
+      requests-per-minute: 100
+      burst-capacity: 200
+    service-limits:
+      orders-service: 50
+      payments-service: 30
+      shipping-service: 75
+      catalog-service: 100
+
+# Circuit Breaker Configuration
+circuit-breaker:
+  # Catalog Service
+  catalog-circuit-breaker:
+    failure-threshold: 5
+    recovery-timeout: 60000
+    half-open-state: true
+    fallback:
+      enabled: true
+      response: "Catalog service temporarily unavailable"
+      
+  # Orders Service
+  orders-circuit-breaker:
+    failure-threshold: 3
+    recovery-timeout: 30000
+    half-open-state: true
+    fallback:
+      enabled: true
+      response: "Orders service temporarily unavailable"
+      
+  # Payments Service
+  payments-circuit-breaker:
+    failure-threshold: 2
+    recovery-timeout: 60000
+    half-open-state: true
+    fallback:
+      enabled: true
+      response: "Payments service temporarily unavailable"
+      
+  # Shipping Service
+  shipping-circuit-breaker:
+    failure-threshold: 4
+    recovery-timeout: 45000
+    half-open-state: true
+    fallback:
+      enabled: true
+      response: "Shipping service temporarily unavailable"
+
+# Monitoring and Metrics
+monitoring:
+  # Actuator Endpoints
+  actuator:
+    enabled: true
+    endpoints:
+      - health
+      - info
+      - metrics
+      - gateway
+      
+  # Metrics Collection
+  metrics:
+    enabled: true
+    prometheus:
+      enabled: true
+    custom-metrics:
+      - request-count
+      - response-time
+      - error-rate
+      - circuit-breaker-status
+      
+  # Logging
+  logging:
+    level: INFO
+    pattern: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file:
+      enabled: true
+      path: logs/api-gateway.log
+      max-size: 100MB
+      max-history: 30
+
+# Load Balancer Configuration
+load-balancer:
+  type: round-robin
+  health-check:
+    enabled: true
+    interval: 30000
+    timeout: 5000
+    retries: 3
+    
+# Fallback Configuration
+fallback:
+  # Catalog Service Fallback
+  catalog:
+    response:
+      status: 503
+      body: "Catalog service is temporarily unavailable. Please try again later."
+      
+  # Orders Service Fallback
+  orders:
+    response:
+      status: 503
+      body: "Orders service is temporarily unavailable. Please try again later."
+      
+  # Payments Service Fallback
+  payments:
+    response:
+      status: 503
+      body: "Payments service is temporarily unavailable. Please try again later."
+      
+  # Shipping Service Fallback
+  shipping:
+    response:
+      status: 503
+      body: "Shipping service is temporarily unavailable. Please try again later." 

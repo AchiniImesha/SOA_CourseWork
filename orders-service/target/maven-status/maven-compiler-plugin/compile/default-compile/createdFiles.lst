@@ -1,0 +1,12 @@
+com\globalbooks\orders\dto\CreateOrderItemRequest.class
+com\globalbooks\orders\dto\CreateOrderRequest.class
+com\globalbooks\orders\dto\OrderItemResponse.class
+com\globalbooks\orders\entity\OrderItem.class
+com\globalbooks\orders\service\OrderService.class
+com\globalbooks\orders\entity\OrderStatus.class
+com\globalbooks\orders\entity\Order.class
+com\globalbooks\orders\dto\OrderResponse.class
+com\globalbooks\orders\OrdersServiceApplication.class
+com\globalbooks\orders\controller\OrderController.class
+com\globalbooks\orders\entity\PaymentStatus.class
+com\globalbooks\orders\service\OrderServiceImpl.class

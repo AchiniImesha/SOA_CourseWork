@@ -1,0 +1,141 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Create Shipment Request Schema",
+  "description": "JSON Schema for creating a new shipment in the GlobalBooks shipping system",
+  "type": "object",
+  "required": ["orderId", "customerId", "originAddress", "destinationAddress", "weightKg", "dimensions", "carrier"],
+  "properties": {
+    "orderId": {
+      "type": "string",
+      "description": "Unique identifier for the order",
+      "minLength": 1,
+      "maxLength": 50,
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "examples": ["ORD-2025-001", "GB-2025-12345"]
+    },
+    "customerId": {
+      "type": "string",
+      "description": "Unique identifier for the customer",
+      "minLength": 1,
+      "maxLength": 50,
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "examples": ["CUST-001", "GB-CUST-12345"]
+    },
+    "originAddress": {
+      "type": "string",
+      "description": "Origin address for the shipment",
+      "minLength": 10,
+      "maxLength": 500,
+      "examples": [
+        "123 Main Street, Suite 100, New York, NY 10001, United States",
+        "456 Business Park, London, SW1A 1AA, United Kingdom"
+      ]
+    },
+    "destinationAddress": {
+      "type": "string",
+      "description": "Destination address for the shipment",
+      "minLength": 10,
+      "maxLength": 500,
+      "examples": [
+        "789 Customer Lane, Los Angeles, CA 90210, United States",
+        "321 Home Street, Paris, 75001, France"
+      ]
+    },
+    "weightKg": {
+      "type": "number",
+      "description": "Weight of the shipment in kilograms",
+      "minimum": 0.01,
+      "maximum": 1000.00,
+      "multipleOf": 0.01,
+      "examples": [2.5, 15.75, 0.5]
+    },
+    "dimensions": {
+      "type": "string",
+      "description": "Dimensions of the shipment in centimeters (LxWxH format)",
+      "pattern": "^\\d+(\\.\\d+)?x\\d+(\\.\\d+)?x\\d+(\\.\\d+)?$",
+      "examples": ["30x20x15", "45.5x30.2x25.8", "60x40x30"]
+    },
+    "carrier": {
+      "type": "string",
+      "description": "Shipping carrier for the shipment",
+      "enum": [
+        "USPS", "FedEx", "UPS", "DHL", "Royal Mail", "Deutsche Post",
+        "La Poste", "PostNL", "Canada Post", "Australia Post",
+        "Japan Post", "China Post", "India Post", "Brazil Post",
+        "Mexico Post", "Local Delivery"
+      ],
+      "examples": ["FedEx", "DHL", "UPS"]
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes or special instructions for the shipment",
+      "maxLength": 1000,
+      "examples": [
+        "Fragile items - handle with care",
+        "Signature required upon delivery",
+        "Leave package at front door if no answer"
+      ]
+    },
+    "insuranceAmount": {
+      "type": "number",
+      "description": "Insurance amount for the shipment in the default currency",
+      "minimum": 0,
+      "maximum": 100000,
+      "multipleOf": 0.01,
+      "examples": [100.00, 500.50, 1000.00]
+    },
+    "signatureRequired": {
+      "type": "boolean",
+      "description": "Whether signature is required upon delivery",
+      "default": false,
+      "examples": [true, false]
+    },
+    "preferredDeliveryDate": {
+      "type": "string",
+      "description": "Preferred delivery date in ISO 8601 format",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "examples": ["2025-09-15", "2025-12-25"]
+    },
+    "specialInstructions": {
+      "type": "string",
+      "description": "Special handling instructions for the shipment",
+      "maxLength": 200,
+      "enum": [
+        "Fragile", "Handle with care", "Keep dry", "Do not stack",
+        "This side up", "Temperature controlled", "Hazardous materials"
+      ],
+      "examples": ["Fragile", "Handle with care", "Keep dry"]
+    }
+  },
+  "additionalProperties": false,
+  "examples": [
+    {
+      "orderId": "ORD-2025-001",
+      "customerId": "CUST-001",
+      "originAddress": "123 Main Street, Suite 100, New York, NY 10001, United States",
+      "destinationAddress": "789 Customer Lane, Los Angeles, CA 90210, United States",
+      "weightKg": 2.5,
+      "dimensions": "30x20x15",
+      "carrier": "FedEx",
+      "notes": "Fragile items - handle with care",
+      "insuranceAmount": 100.00,
+      "signatureRequired": true,
+      "preferredDeliveryDate": "2025-09-15",
+      "specialInstructions": "Fragile"
+    },
+    {
+      "orderId": "GB-2025-12345",
+      "customerId": "GB-CUST-12345",
+      "originAddress": "456 Business Park, London, SW1A 1AA, United Kingdom",
+      "destinationAddress": "321 Home Street, Paris, 75001, France",
+      "weightKg": 15.75,
+      "dimensions": "45x30x25",
+      "carrier": "DHL",
+      "notes": "International shipment - customs documentation included",
+      "insuranceAmount": 500.00,
+      "signatureRequired": false,
+      "preferredDeliveryDate": "2025-12-25"
+    }
+  ]
+} 

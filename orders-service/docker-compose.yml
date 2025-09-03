@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  orders-service:
+    build: .
+    container_name: globalbooks-orders-service
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SERVER_PORT=8081
+      - SPRING_DATASOURCE_URL=jdbc:h2:mem:testdb
+      - SPRING_DATASOURCE_USERNAME=sa
+      - SPRING_DATASOURCE_PASSWORD=
+      - SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.h2.Driver
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=create-drop
+      - SPRING_JPA_SHOW_SQL=true
+      - SPRING_H2_CONSOLE_ENABLED=true
+      - SPRING_H2_CONSOLE_PATH=/h2-console
+    volumes:
+      - ./logs:/app/logs
+    networks:
+      - globalbooks-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/orders/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # PostgreSQL database (optional - can be enabled when needed)
+  postgres:
+    image: postgres:13
+    container_name: globalbooks-postgres
+    environment:
+      - POSTGRES_DB=globalbooks_orders
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - globalbooks-network
+    restart: unless-stopped
+    profiles:
+      - postgres
+
+  # RabbitMQ for message queuing (optional - can be enabled when needed)
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: globalbooks-rabbitmq
+    environment:
+      - RABBITMQ_DEFAULT_USER=admin
+      - RABBITMQ_DEFAULT_PASS=password
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - globalbooks-network
+    restart: unless-stopped
+    profiles:
+      - rabbitmq
+
+networks:
+  globalbooks-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  rabbitmq_data: 

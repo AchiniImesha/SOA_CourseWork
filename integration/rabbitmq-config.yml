@@ -1,0 +1,364 @@
+# RabbitMQ Integration Configuration for GlobalBooks Microservices
+# Task 10: Integration of PaymentsService and ShippingService
+
+spring:
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    virtual-host: ${RABBITMQ_VHOST:/}
+    
+    # Connection Pool Configuration
+    connection-timeout: 30000
+    requested-heart-beat: 60
+    connection-factory:
+      cache-size: 25
+      channel-cache-size: 25
+      channel-checkout-timeout: 0
+    
+    # Publisher Confirms (QoS Mechanism)
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    
+    # Consumer Configuration
+    listener:
+      simple:
+        acknowledge-mode: manual
+        prefetch: 10
+        concurrency: 5
+        max-concurrency: 20
+        retry:
+          enabled: true
+          initial-interval: 1000
+          max-attempts: 3
+          max-interval: 10000
+          multiplier: 2.0
+
+# Queue Definitions
+queues:
+  # Payment Processing Queues
+  payment-requests:
+    name: payment-requests
+    durable: true
+    auto-delete: false
+    arguments:
+      x-message-ttl: 300000  # 5 minutes
+      x-max-length: 1000
+      x-overflow: drop-head
+      x-dead-letter-exchange: payment-dlx
+      x-dead-letter-routing-key: payment-failed
+  
+  payment-responses:
+    name: payment-responses
+    durable: true
+    auto-delete: false
+    arguments:
+      x-message-ttl: 600000  # 10 minutes
+  
+  payment-failed:
+    name: payment-failed
+    durable: true
+    auto-delete: false
+    arguments:
+      x-message-ttl: 86400000  # 24 hours
+  
+  # Shipping Processing Queues
+  shipping-requests:
+    name: shipping-requests
+    durable: true
+    auto-delete: false
+    arguments:
+      x-message-ttl: 300000  # 5 minutes
+      x-max-length: 1000
+      x-overflow: drop-head
+      x-dead-letter-exchange: shipping-dlx
+      x-dead-letter-routing-key: shipping-failed
+  
+  shipping-responses:
+    name: shipping-responses
+    durable: true
+    auto-delete: false
+    arguments:
+      x-message-ttl: 600000  # 10 minutes
+  
+  shipping-failed:
+    name: shipping-failed
+    durable: true
+    auto-delete: false
+    arguments:
+      x-message-ttl: 86400000  # 24 hours
+  
+  # Order Processing Queues
+  order-events:
+    name: order-events
+    durable: true
+    auto-delete: false
+    arguments:
+      x-message-ttl: 86400000  # 24 hours
+  
+  order-notifications:
+    name: order-notifications
+    durable: true
+    auto-delete: false
+    arguments:
+      x-message-ttl: 86400000  # 24 hours
+
+# Exchange Definitions
+exchanges:
+  # Direct Exchanges
+  payment-exchange:
+    name: payment-exchange
+    type: direct
+    durable: true
+    auto-delete: false
+  
+  shipping-exchange:
+    name: shipping-exchange
+    type: direct
+    durable: true
+    auto-delete: false
+  
+  order-exchange:
+    name: order-exchange
+    type: topic
+    durable: true
+    auto-delete: false
+  
+  # Dead Letter Exchanges
+  payment-dlx:
+    name: payment-dlx
+    type: direct
+    durable: true
+    auto-delete: false
+  
+  shipping-dlx:
+    name: shipping-dlx
+    type: direct
+    durable: true
+    auto-delete: false
+
+# Routing Keys
+routing-keys:
+  payment:
+    process: payment.process
+    success: payment.success
+    failed: payment.failed
+    timeout: payment.timeout
+  
+  shipping:
+    calculate: shipping.calculate
+    success: shipping.success
+    failed: shipping.failed
+    timeout: shipping.timeout
+  
+  order:
+    created: order.created
+    updated: order.updated
+    cancelled: order.cancelled
+    completed: order.completed
+
+# Binding Configuration
+bindings:
+  # Payment Service Bindings
+  payment-requests-binding:
+    queue: payment-requests
+    exchange: payment-exchange
+    routing-key: payment.process
+  
+  payment-responses-binding:
+    queue: payment-responses
+    exchange: payment-exchange
+    routing-key: payment.success
+  
+  payment-failed-binding:
+    queue: payment-failed
+    exchange: payment-dlx
+    routing-key: payment-failed
+  
+  # Shipping Service Bindings
+  shipping-requests-binding:
+    queue: shipping-requests
+    exchange: shipping-exchange
+    routing-key: shipping.calculate
+  
+  shipping-responses-binding:
+    queue: shipping-responses
+    exchange: shipping-exchange
+    routing-key: shipping.success
+  
+  shipping-failed-binding:
+    queue: shipping-failed
+    exchange: shipping-dlx
+    routing-key: shipping-failed
+  
+  # Order Event Bindings
+  order-created-binding:
+    queue: order-events
+    exchange: order-exchange
+    routing-key: order.created
+  
+  order-updated-binding:
+    queue: order-events
+    exchange: order-exchange
+    routing-key: order.updated
+  
+  order-completed-binding:
+    queue: order-events
+    exchange: order-exchange
+    routing-key: order.completed
+
+# Producer Configuration
+producers:
+  payment-service:
+    name: PaymentServiceProducer
+    exchange: payment-exchange
+    routing-key: payment.process
+    confirm-callback: true
+    return-callback: true
+    mandatory: true
+  
+  shipping-service:
+    name: ShippingServiceProducer
+    exchange: shipping-exchange
+    routing-key: shipping.calculate
+    confirm-callback: true
+    return-callback: true
+    mandatory: true
+  
+  order-service:
+    name: OrderServiceProducer
+    exchange: order-exchange
+    routing-key: order.created
+    confirm-callback: true
+    return-callback: true
+    mandatory: false
+
+# Consumer Configuration
+consumers:
+  payment-service:
+    name: PaymentServiceConsumer
+    queue: payment-requests
+    concurrency: 5
+    max-concurrency: 10
+    prefetch: 5
+    acknowledge-mode: manual
+    retry:
+      enabled: true
+      max-attempts: 3
+      backoff:
+        initial-interval: 1000
+        multiplier: 2.0
+        max-interval: 10000
+  
+  shipping-service:
+    name: ShippingServiceConsumer
+    queue: shipping-requests
+    concurrency: 3
+    max-concurrency: 8
+    prefetch: 3
+    acknowledge-mode: manual
+    retry:
+      enabled: true
+      max-attempts: 3
+      backoff:
+        initial-interval: 1000
+        multiplier: 2.0
+        max-interval: 10000
+
+# Error Handling Configuration
+error-handling:
+  # Dead Letter Queue Configuration
+  dead-letter:
+    enabled: true
+    exchange-suffix: -dlx
+    routing-key-suffix: -failed
+  
+  # Retry Configuration
+  retry:
+    max-attempts: 3
+    initial-interval: 1000
+    multiplier: 2.0
+    max-interval: 10000
+  
+  # Circuit Breaker Configuration
+  circuit-breaker:
+    enabled: true
+    failure-threshold: 5
+    recovery-timeout: 60000
+    half-open-state: true
+
+# Monitoring Configuration
+monitoring:
+  # Metrics Collection
+  metrics:
+    enabled: true
+    include-publisher-confirms: true
+    include-publisher-returns: true
+    include-consumer-acks: true
+  
+  # Health Checks
+  health:
+    enabled: true
+    timeout: 5000
+  
+  # Logging
+  logging:
+    level: INFO
+    include-message-content: false
+    include-routing-key: true
+    include-exchange: true
+
+# Security Configuration
+security:
+  # SSL Configuration
+  ssl:
+    enabled: false
+    key-store: null
+    key-store-password: null
+    trust-store: null
+    trust-store-password: null
+  
+  # Authentication
+  authentication:
+    enabled: true
+    mechanism: PLAIN
+  
+  # Authorization
+  authorization:
+    enabled: true
+    vhost: /globalbooks
+    permissions:
+      - user: admin
+        vhost: /globalbooks
+        configure: ".*"
+        write: ".*"
+        read: ".*"
+      - user: payment-service
+        vhost: /globalbooks
+        configure: ""
+        write: "payment-.*"
+        read: "payment-.*"
+      - user: shipping-service
+        vhost: /globalbooks
+        configure: ""
+        write: "shipping-.*"
+        read: "shipping-.*"
+
+# Performance Tuning
+performance:
+  # Connection Pool
+  connection-pool:
+    max-connections: 50
+    max-channels-per-connection: 25
+  
+  # Message Processing
+  message-processing:
+    batch-size: 100
+    batch-timeout: 1000
+    prefetch-count: 10
+  
+  # Memory Management
+  memory:
+    max-memory: 512MB
+    gc-interval: 30000 

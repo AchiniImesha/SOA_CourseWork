@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions 
+    name="CatalogService" 
+    targetNamespace="http://globalbooks.com/catalog/v1"
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:tns="http://globalbooks.com/catalog/v1"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+    <!-- Types Section -->
+    <wsdl:types>
+        <xsd:schema targetNamespace="http://globalbooks.com/catalog/v1">
+            
+            <!-- Book Type -->
+            <xsd:complexType name="Book">
+                <xsd:sequence>
+                    <xsd:element name="isbn" type="xsd:string"/>
+                    <xsd:element name="title" type="xsd:string"/>
+                    <xsd:element name="author" type="xsd:string"/>
+                    <xsd:element name="price" type="xsd:decimal"/>
+                    <xsd:element name="quantity" type="xsd:integer"/>
+                    <xsd:element name="category" type="xsd:string"/>
+                    <xsd:element name="publisher" type="xsd:string"/>
+                    <xsd:element name="publicationDate" type="xsd:date"/>
+                </xsd:sequence>
+            </xsd:complexType>
+
+            <!-- Book Search Request -->
+            <xsd:complexType name="BookSearchRequest">
+                <xsd:sequence>
+                    <xsd:element name="searchTerm" type="xsd:string"/>
+                    <xsd:element name="category" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="minPrice" type="xsd:decimal" minOccurs="0"/>
+                    <xsd:element name="maxPrice" type="xsd:decimal" minOccurs="0"/>
+                    <xsd:element name="author" type="xsd:string" minOccurs="0"/>
+                </xsd:sequence>
+            </xsd:complexType>
+
+            <!-- Book Search Response -->
+            <xsd:complexType name="BookSearchResponse">
+                <xsd:sequence>
+                    <xsd:element name="books" type="tns:Book" maxOccurs="unbounded"/>
+                    <xsd:element name="totalCount" type="xsd:integer"/>
+                    <xsd:element name="searchTime" type="xsd:long"/>
+                </xsd:sequence>
+            </xsd:complexType>
+
+            <!-- Price Lookup Request -->
+            <xsd:complexType name="PriceLookupRequest">
+                <xsd:sequence>
+                    <xsd:element name="isbn" type="xsd:string"/>
+                    <xsd:element name="quantity" type="xsd:integer"/>
+                </xsd:sequence>
+            </xsd:complexType>
+
+            <!-- Price Lookup Response -->
+            <xsd:complexType name="PriceLookupResponse">
+                <xsd:sequence>
+                    <xsd:element name="isbn" type="xsd:string"/>
+                    <xsd:element name="unitPrice" type="xsd:decimal"/>
+                    <xsd:element name="totalPrice" type="xsd:decimal"/>
+                    <xsd:element name="discount" type="xsd:decimal"/>
+                    <xsd:element name="available" type="xsd:boolean"/>
+                </xsd:sequence>
+            </xsd:complexType>
+
+            <!-- Inventory Update Request -->
+            <xsd:complexType name="InventoryUpdateRequest">
+                <xsd:sequence>
+                    <xsd:element name="isbn" type="xsd:string"/>
+                    <xsd:element name="quantityChange" type="xsd:integer"/>
+                    <xsd:element name="operation" type="xsd:string"/>
+                </xsd:sequence>
+            </xsd:complexType>
+
+            <!-- Inventory Update Response -->
+            <xsd:complexType name="InventoryUpdateResponse">
+                <xsd:sequence>
+                    <xsd:element name="success" type="xsd:boolean"/>
+                    <xsd:element name="newQuantity" type="xsd:integer"/>
+                    <xsd:element name="message" type="xsd:string"/>
+                </xsd:sequence>
+            </xsd:complexType>
+
+            <!-- Fault Types -->
+            <xsd:complexType name="CatalogServiceFault">
+                <xsd:sequence>
+                    <xsd:element name="faultCode" type="xsd:string"/>
+                    <xsd:element name="faultMessage" type="xsd:string"/>
+                    <xsd:element name="timestamp" type="xsd:dateTime"/>
+                </xsd:sequence>
+            </xsd:complexType>
+        </xsd:schema>
+    </wsdl:types>
+
+    <!-- Messages Section -->
+    <wsdl:message name="BookSearchRequest">
+        <wsdl:part name="parameters" element="tns:BookSearchRequest"/>
+    </wsdl:message>
+
+    <wsdl:message name="BookSearchResponse">
+        <wsdl:part name="parameters" element="tns:BookSearchResponse"/>
+    </wsdl:message>
+
+    <wsdl:message name="PriceLookupRequest">
+        <wsdl:part name="parameters" element="tns:PriceLookupRequest"/>
+    </wsdl:message>
+
+    <wsdl:message name="PriceLookupResponse">
+        <wsdl:part name="parameters" element="tns:PriceLookupResponse"/>
+    </wsdl:message>
+
+    <wsdl:message name="InventoryUpdateRequest">
+        <wsdl:part name="parameters" element="tns:InventoryUpdateRequest"/>
+    </wsdl:message>
+
+    <wsdl:message name="InventoryUpdateResponse">
+        <wsdl:part name="parameters" element="tns:InventoryUpdateResponse"/>
+    </wsdl:message>
+
+    <wsdl:message name="CatalogServiceFault">
+        <wsdl:part name="fault" element="tns:CatalogServiceFault"/>
+    </wsdl:message>
+
+    <!-- Port Type Section -->
+    <wsdl:portType name="CatalogServicePortType">
+        
+        <!-- Book Search Operation -->
+        <wsdl:operation name="searchBooks">
+            <wsdl:input message="tns:BookSearchRequest"/>
+            <wsdl:output message="tns:BookSearchResponse"/>
+            <wsdl:fault name="CatalogServiceFault" message="tns:CatalogServiceFault"/>
+        </wsdl:operation>
+
+        <!-- Price Lookup Operation -->
+        <wsdl:operation name="lookupPrice">
+            <wsdl:input message="tns:PriceLookupRequest"/>
+            <wsdl:output message="tns:PriceLookupResponse"/>
+            <wsdl:fault name="CatalogServiceFault" message="tns:CatalogServiceFault"/>
+        </wsdl:operation>
+
+        <!-- Inventory Update Operation -->
+        <wsdl:operation name="updateInventory">
+            <wsdl:input message="tns:InventoryUpdateRequest"/>
+            <wsdl:output message="tns:InventoryUpdateResponse"/>
+            <wsdl:fault name="CatalogServiceFault" message="tns:CatalogServiceFault"/>
+        </wsdl:operation>
+
+        <!-- Get Book Details Operation -->
+        <wsdl:operation name="getBookDetails">
+            <wsdl:input message="tns:BookSearchRequest"/>
+            <wsdl:output message="tns:BookSearchResponse"/>
+            <wsdl:fault name="CatalogServiceFault" message="tns:CatalogServiceFault"/>
+        </wsdl:operation>
+    </wsdl:portType>
+
+    <!-- Binding Section -->
+    <wsdl:binding name="CatalogServiceSoapBinding" type="tns:CatalogServicePortType">
+        <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+        
+        <wsdl:operation name="searchBooks">
+            <soap:operation soapAction="http://globalbooks.com/catalog/v1/searchBooks"/>
+            <wsdl:input>
+                <soap:body use="literal"/>
+            </wsdl:input>
+            <wsdl:output>
+                <soap:body use="literal"/>
+            </wsdl:output>
+            <wsdl:fault name="CatalogServiceFault">
+                <soap:fault name="CatalogServiceFault" use="literal"/>
+            </wsdl:fault>
+        </wsdl:operation>
+
+        <wsdl:operation name="lookupPrice">
+            <soap:operation soapAction="http://globalbooks.com/catalog/v1/lookupPrice"/>
+            <wsdl:input>
+                <soap:body use="literal"/>
+            </wsdl:input>
+            <wsdl:output>
+                <soap:body use="literal"/>
+            </wsdl:output>
+            <wsdl:fault name="CatalogServiceFault">
+                <soap:fault name="CatalogServiceFault" use="literal"/>
+            </wsdl:fault>
+        </wsdl:operation>
+
+        <wsdl:operation name="updateInventory">
+            <soap:operation soapAction="http://globalbooks.com/catalog/v1/updateInventory"/>
+            <wsdl:input>
+                <soap:body use="literal"/>
+            </wsdl:input>
+            <wsdl:output>
+                <soap:body use="literal"/>
+            </wsdl:output>
+            <wsdl:fault name="CatalogServiceFault">
+                <soap:fault name="CatalogServiceFault" use="literal"/>
+            </wsdl:fault>
+        </wsdl:operation>
+
+        <wsdl:operation name="getBookDetails">
+            <soap:operation soapAction="http://globalbooks.com/catalog/v1/getBookDetails"/>
+            <wsdl:input>
+                <soap:body use="literal"/>
+            </wsdl:input>
+            <wsdl:output>
+                <soap:body use="literal"/>
+            </wsdl:output>
+            <wsdl:fault name="CatalogServiceFault">
+                <soap:fault name="CatalogServiceFault" use="literal"/>
+            </wsdl:fault>
+        </wsdl:operation>
+    </wsdl:binding>
+
+    <!-- Service Section -->
+    <wsdl:service name="CatalogService">
+        <wsdl:port name="CatalogServicePort" binding="tns:CatalogServiceSoapBinding">
+            <soap:address location="http://localhost:8080/catalog-service/CatalogService"/>
+        </wsdl:port>
+    </wsdl:service>
+
+</wsdl:definitions> 

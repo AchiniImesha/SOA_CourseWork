@@ -1,0 +1,237 @@
+version: '3.8'
+
+services:
+  # Payment Service - Main Application
+  payments-service:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: globalbooks-payments-service
+    ports:
+      - "8080:8080"
+    environment:
+      # Application Configuration
+      - SPRING_PROFILES_ACTIVE=docker
+      - SERVER_PORT=8080
+      - SPRING_APPLICATION_NAME=payments-service
+      
+      # Database Configuration (H2 for development)
+      - SPRING_DATASOURCE_URL=jdbc:h2:mem:paymentsdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+      - SPRING_DATASOURCE_USERNAME=sa
+      - SPRING_DATASOURCE_PASSWORD=
+      - SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.h2.Driver
+      
+      # JPA/Hibernate Configuration
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=create-drop
+      - SPRING_JPA_SHOW_SQL=true
+      - SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL=true
+      - SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT=org.hibernate.dialect.H2Dialect
+      
+      # H2 Console Configuration
+      - SPRING_H2_CONSOLE_ENABLED=true
+      - SPRING_H2_CONSOLE_PATH=/h2-console
+      - SPRING_H2_CONSOLE_SETTINGS_WEB_ALLOW_OTHERS=true
+      
+      # Logging Configuration
+      - LOGGING_LEVEL_COM_GLOBALBOOKS_PAYMENTS=DEBUG
+      - LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB=DEBUG
+      - LOGGING_LEVEL_ORG_HIBERNATE_SQL=DEBUG
+      
+      # Actuator Configuration
+      - MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health,info,metrics,prometheus
+      - MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=always
+      - MANAGEMENT_SERVER_PORT=8080
+      
+      # Security Configuration (Development - Disabled)
+      - SPRING_SECURITY_ENABLED=false
+      
+      # Payment Processing Configuration
+      - PAYMENT_PROCESSING_TIMEOUT=30000
+      - PAYMENT_MAX_AMOUNT=10000.00
+      - PAYMENT_RETRY_ATTEMPTS=3
+      
+      # JVM Configuration
+      - JAVA_OPTS=-Xmx512m -Xms256m -XX:+UseG1GC -XX:MaxGCPauseMillis=200
+    volumes:
+      - ./logs:/app/logs
+      - ./config:/app/config
+      - payment_data:/app/data
+    networks:
+      - globalbooks-network
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - rabbitmq
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/payments/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    labels:
+      - "com.globalbooks.service=payments"
+      - "com.globalbooks.version=1.0.0"
+      - "com.globalbooks.environment=development"
+
+  # PostgreSQL Database (Production-like database)
+  postgres:
+    image: postgres:13-alpine
+    container_name: globalbooks-payments-postgres
+    environment:
+      - POSTGRES_DB=globalbooks_payments
+      - POSTGRES_USER=payments_user
+      - POSTGRES_PASSWORD=payments_password
+      - POSTGRES_INITDB_ARGS=--encoding=UTF-8 --lc-collate=C --lc-ctype=C
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    networks:
+      - globalbooks-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payments_user -d globalbooks_payments"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    labels:
+      - "com.globalbooks.service=database"
+      - "com.globalbooks.type=postgresql"
+
+  # RabbitMQ for Message Queuing
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: globalbooks-payments-rabbitmq
+    environment:
+      - RABBITMQ_DEFAULT_USER=payments_user
+      - RABBITMQ_DEFAULT_PASS=payments_password
+      - RABBITMQ_DEFAULT_VHOST=payments
+      - RABBITMQ_ERLANG_COOKIE=SWQOKODSQALRPCLNMEQG
+      - RABBITMQ_NODE_NAME=rabbit@localhost
+      - RABBITMQ_USE_LONGNAME=true
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+      - rabbitmq_logs:/var/log/rabbitmq
+    networks:
+      - globalbooks-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    labels:
+      - "com.globalbooks.service=message-queue"
+      - "com.globalbooks.type=rabbitmq"
+
+  # Redis for Caching and Session Management
+  redis:
+    image: redis:6-alpine
+    container_name: globalbooks-payments-redis
+    command: redis-server --appendonly yes --requirepass redis_password
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - globalbooks-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    labels:
+      - "com.globalbooks.service=cache"
+      - "com.globalbooks.type=redis"
+
+  # Prometheus for Metrics Collection
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: globalbooks-payments-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    networks:
+      - globalbooks-network
+    restart: unless-stopped
+    labels:
+      - "com.globalbooks.service=monitoring"
+      - "com.globalbooks.type=prometheus"
+
+  # Grafana for Metrics Visualization
+  grafana:
+    image: grafana/grafana:latest
+    container_name: globalbooks-payments-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources
+    networks:
+      - globalbooks-network
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    labels:
+      - "com.globalbooks.service=monitoring"
+      - "com.globalbooks.type=grafana"
+
+  # Jaeger for Distributed Tracing
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: globalbooks-payments-jaeger
+    ports:
+      - "16686:16686"
+      - "14268:14268"
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    networks:
+      - globalbooks-network
+    restart: unless-stopped
+    labels:
+      - "com.globalbooks.service=tracing"
+      - "com.globalbooks.type=jaeger"
+
+networks:
+  globalbooks-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+volumes:
+  postgres_data:
+    driver: local
+  rabbitmq_data:
+    driver: local
+  rabbitmq_logs:
+    driver: local
+  redis_data:
+    driver: local
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local
+  payment_data:
+    driver: local 

@@ -1,0 +1,479 @@
+{
+  "info": {
+    "name": "GlobalBooks API Tests",
+    "description": "Comprehensive test collection for GlobalBooks Inc. microservices",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost",
+      "type": "string"
+    },
+    {
+      "key": "catalog_port",
+      "value": "8080",
+      "type": "string"
+    },
+    {
+      "key": "orders_port",
+      "value": "8081",
+      "type": "string"
+    },
+    {
+      "key": "payments_port",
+      "value": "8082",
+      "type": "string"
+    },
+    {
+      "key": "shipping_port",
+      "value": "8083",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Catalog Service (SOAP)",
+      "item": [
+        {
+          "name": "Get Book by ISBN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8",
+                "type": "text"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "http://globalbooks.com/catalog/getBook",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:cat=\"http://globalbooks.com/catalog\">\n   <soapenv:Header/>\n   <soapenv:Body>\n      <cat:getBook>\n         <isbn>978-0-7475-3269-9</isbn>\n      </cat:getBook>\n   </soapenv:Body>\n</soapenv:Envelope>"
+            },
+            "url": {
+              "raw": "{{base_url}}:{{catalog_port}}/catalog-service/CatalogService",
+              "host": ["{{base_url}}"],
+              "port": "{{catalog_port}}",
+              "path": ["catalog-service", "CatalogService"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is less than 200ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains book details\", function () {",
+                  "    pm.expect(pm.response.text()).to.include(\"Harry Potter\");",
+                  "    pm.expect(pm.response.text()).to.include(\"J.K. Rowling\");",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains correct ISBN\", function () {",
+                  "    pm.expect(pm.response.text()).to.include(\"978-0-7475-3269-9\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search Books",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8",
+                "type": "text"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "http://globalbooks.com/catalog/searchBooks",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:cat=\"http://globalbooks.com/catalog\">\n   <soapenv:Header/>\n   <soapenv:Body>\n      <cat:searchBooks>\n         <searchCriteria>\n            <title>Harry Potter</title>\n            <maxPrice>50.00</maxPrice>\n         </searchCriteria>\n      </cat:searchBooks>\n   </soapenv:Body>\n</soapenv:Envelope>"
+            },
+            "url": {
+              "raw": "{{base_url}}:{{catalog_port}}/catalog-service/CatalogService",
+              "host": ["{{base_url}}"],
+              "port": "{{catalog_port}}",
+              "path": ["catalog-service", "CatalogService"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is less than 500ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains search results\", function () {",
+                  "    pm.expect(pm.response.text()).to.include(\"books\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Orders Service (REST)",
+      "item": [
+        {
+          "name": "Create Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": 1,\n  \"customerEmail\": \"customer@example.com\",\n  \"customerName\": \"John Doe\",\n  \"shippingAddress\": \"123 Main St, Anytown, USA 12345\",\n  \"billingAddress\": \"123 Main St, Anytown, USA 12345\",\n  \"notes\": \"Please deliver during business hours\",\n  \"orderItems\": [\n    {\n      \"isbn\": \"978-0-7475-3269-9\",\n      \"quantity\": 2\n    },\n    {\n      \"isbn\": \"978-0-7475-3270-5\",\n      \"quantity\": 1\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}:{{orders_port}}/orders/api/v1/orders",
+              "host": ["{{base_url}}"],
+              "port": "{{orders_port}}",
+              "path": ["orders", "api", "v1", "orders"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains order details\", function () {",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson).to.have.property('orderNumber');",
+                  "    pm.expect(responseJson).to.have.property('customerId');",
+                  "    pm.expect(responseJson).to.have.property('totalAmount');",
+                  "});",
+                  "",
+                  "pm.test(\"Order status is PENDING\", function () {",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson.status).to.eql('PENDING');",
+                  "});",
+                  "",
+                  "if (pm.response.json().orderNumber) {",
+                  "    pm.collectionVariables.set('order_number', pm.response.json().orderNumber);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Order by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}:{{orders_port}}/orders/api/v1/orders/1",
+              "host": ["{{base_url}}"],
+              "port": "{{orders_port}}",
+              "path": ["orders", "api", "v1", "orders", "1"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains order details\", function () {",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson).to.have.property('id');",
+                  "    pm.expect(responseJson).to.have.property('orderNumber');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Orders by Customer",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}:{{orders_port}}/orders/api/v1/orders/customer/1?page=0&size=10",
+              "host": ["{{base_url}}"],
+              "port": "{{orders_port}}",
+              "path": ["orders", "api", "v1", "orders", "customer", "1"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is an array\", function () {",
+                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Payments Service (REST)",
+      "item": [
+        {
+          "name": "Process Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderNumber\": \"ORD-001\",\n  \"amount\": 99.97,\n  \"paymentMethod\": \"CREDIT_CARD\",\n  \"cardNumber\": \"4111111111111111\",\n  \"expiryDate\": \"12/25\",\n  \"cvv\": \"123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}:{{payments_port}}/payments/api/v1/payments/process",
+              "host": ["{{base_url}}"],
+              "port": "{{payments_port}}",
+              "path": ["payments", "api", "v1", "payments", "process"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Payment status is SUCCESSFUL\", function () {",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson.status).to.eql('SUCCESSFUL');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shipping Service (REST)",
+      "item": [
+        {
+          "name": "Schedule Shipping",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderNumber\": \"ORD-001\",\n  \"shippingAddress\": \"123 Main St, Anytown, USA 12345\",\n  \"shippingMethod\": \"STANDARD\",\n  \"packageWeight\": 2.5,\n  \"packageDimensions\": {\n    \"length\": 20,\n    \"width\": 15,\n    \"height\": 5\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}:{{shipping_port}}/shipping/api/v1/shipping/schedule",
+              "host": ["{{base_url}}"],
+              "port": "{{shipping_port}}",
+              "path": ["shipping", "api", "v1", "shipping", "schedule"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Shipping is scheduled\", function () {",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson.status).to.eql('SCHEDULED');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Health Checks",
+      "item": [
+        {
+          "name": "Catalog Service Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}:{{catalog_port}}/catalog-service/health",
+              "host": ["{{base_url}}"],
+              "port": "{{catalog_port}}",
+              "path": ["catalog-service", "health"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Service is healthy\", function () {",
+                  "    pm.expect(pm.response.text()).to.include(\"healthy\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Orders Service Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}:{{orders_port}}/orders/api/v1/orders/health",
+              "host": ["{{base_url}}"],
+              "port": "{{orders_port}}",
+              "path": ["orders", "api", "v1", "orders", "health"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Service is healthy\", function () {",
+                  "    pm.expect(pm.response.text()).to.include(\"healthy\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Global pre-request script",
+          "console.log('Starting request to: ' + pm.request.url);"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Global test script",
+          "pm.test(\"Response time is acceptable\", function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+          "});"
+        ]
+      }
+    }
+  ]
+} 

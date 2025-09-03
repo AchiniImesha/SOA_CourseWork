@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+                  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+                  xmlns:tns="http://globalbooks.com/catalog"
+                  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+                  targetNamespace="http://globalbooks.com/catalog"
+                  name="CatalogService">
+
+    <!-- Message Definitions -->
+    <wsdl:message name="GetBookRequest">
+        <wsdl:part name="isbn" type="xsd:string"/>
+    </wsdl:message>
+    
+    <wsdl:message name="GetBookResponse">
+        <wsdl:part name="book" type="tns:Book"/>
+    </wsdl:message>
+    
+    <wsdl:message name="SearchBooksRequest">
+        <wsdl:part name="searchCriteria" type="tns:SearchCriteria"/>
+    </wsdl:message>
+    
+    <wsdl:message name="SearchBooksResponse">
+        <wsdl:part name="books" type="tns:BookList"/>
+    </wsdl:message>
+
+    <!-- Type Definitions -->
+    <wsdl:types>
+        <xsd:schema targetNamespace="http://globalbooks.com/catalog">
+            <xsd:complexType name="Book">
+                <xsd:sequence>
+                    <xsd:element name="isbn" type="xsd:string"/>
+                    <xsd:element name="title" type="xsd:string"/>
+                    <xsd:element name="author" type="xsd:string"/>
+                    <xsd:element name="price" type="xsd:decimal"/>
+                    <xsd:element name="availability" type="xsd:boolean"/>
+                    <xsd:element name="category" type="xsd:string"/>
+                    <xsd:element name="publicationDate" type="xsd:date"/>
+                </xsd:sequence>
+            </xsd:complexType>
+            
+            <xsd:complexType name="SearchCriteria">
+                <xsd:sequence>
+                    <xsd:element name="title" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="author" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="minPrice" type="xsd:decimal" minOccurs="0"/>
+                    <xsd:element name="maxPrice" type="xsd:decimal" minOccurs="0"/>
+                    <xsd:element name="category" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="availableOnly" type="xsd:boolean" minOccurs="0"/>
+                </xsd:sequence>
+            </xsd:complexType>
+            
+            <xsd:complexType name="BookList">
+                <xsd:sequence>
+                    <xsd:element name="books" type="tns:Book" maxOccurs="unbounded"/>
+                    <xsd:element name="totalCount" type="xsd:integer"/>
+                    <xsd:element name="pageNumber" type="xsd:integer"/>
+                    <xsd:element name="pageSize" type="xsd:integer"/>
+                </xsd:sequence>
+            </xsd:complexType>
+        </xsd:schema>
+    </wsdl:types>
+
+    <!-- Port Type -->
+    <wsdl:portType name="CatalogPortType">
+        <wsdl:operation name="getBook">
+            <wsdl:input message="tns:GetBookRequest"/>
+            <wsdl:output message="tns:GetBookResponse"/>
+            <wsdl:fault name="BookNotFoundException" message="tns:BookNotFoundException"/>
+        </wsdl:operation>
+        
+        <wsdl:operation name="searchBooks">
+            <wsdl:input message="tns:SearchBooksRequest"/>
+            <wsdl:output message="tns:SearchBooksResponse"/>
+        </wsdl:operation>
+        
+        <wsdl:operation name="getBookAvailability">
+            <wsdl:input message="tns:GetBookRequest"/>
+            <wsdl:output message="tns:BookAvailabilityResponse"/>
+        </wsdl:operation>
+    </wsdl:portType>
+
+    <!-- Binding -->
+    <wsdl:binding name="CatalogBinding" type="tns:CatalogPortType">
+        <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+        
+        <wsdl:operation name="getBook">
+            <soap:operation soapAction="http://globalbooks.com/catalog/getBook"/>
+            <wsdl:input><soap:body use="literal"/></wsdl:input>
+            <wsdl:output><soap:body use="literal"/></wsdl:output>
+            <wsdl:fault name="BookNotFoundException">
+                <soap:fault name="BookNotFoundException" use="literal"/>
+            </wsdl:fault>
+        </wsdl:operation>
+        
+        <wsdl:operation name="searchBooks">
+            <soap:operation soapAction="http://globalbooks.com/catalog/searchBooks"/>
+            <wsdl:input><soap:body use="literal"/></wsdl:input>
+            <wsdl:output><soap:body use="literal"/></wsdl:output>
+        </wsdl:operation>
+        
+        <wsdl:operation name="getBookAvailability">
+            <soap:operation soapAction="http://globalbooks.com/catalog/getBookAvailability"/>
+            <wsdl:input><soap:body use="literal"/></wsdl:input>
+            <wsdl:output><soap:body use="literal"/></wsdl:output>
+        </wsdl:operation>
+    </wsdl:binding>
+
+    <!-- Service -->
+    <wsdl:service name="CatalogService">
+        <wsdl:port name="CatalogPort" binding="tns:CatalogBinding">
+            <soap:address location="http://localhost:8080/catalog-service/CatalogService"/>
+        </wsdl:port>
+    </wsdl:service>
+
+</wsdl:definitions> 

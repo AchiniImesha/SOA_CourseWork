@@ -1,0 +1,10 @@
+src/
+pom.xml
+*.md
+*.bat
+*.ps1
+.git/
+.gitignore
+logs/
+target/
+!target/*.war 

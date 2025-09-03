@@ -1,0 +1,145 @@
+# GlobalBooks Inc. - Centralized Security Configuration
+# This file defines security policies for all microservices
+
+security:
+  # OAuth2 Configuration
+  oauth2:
+    # Authorization Server
+    authorization-server:
+      enabled: true
+      port: 8080
+      context-path: /auth
+      
+    # Resource Server Configuration
+    resource-server:
+      jwt:
+        issuer-uri: http://localhost:8080/auth/realms/globalbooks
+        jwk-set-uri: http://localhost:8080/auth/realms/globalbooks/protocol/openid-connect/certs
+        audience: globalbooks-api
+        
+    # Client Configuration
+    clients:
+      web-client:
+        client-id: web-client
+        client-secret: ${WEB_CLIENT_SECRET:web-secret-2025}
+        scopes: [read, write]
+        grant-types: [password, refresh_token, authorization_code]
+        access-token-validity: 3600
+        refresh-token-validity: 86400
+        
+      mobile-client:
+        client-id: mobile-client
+        client-secret: ${MOBILE_CLIENT_SECRET:mobile-secret-2025}
+        scopes: [read, write]
+        grant-types: [password, refresh_token]
+        access-token-validity: 7200
+        refresh-token-validity: 172800
+        
+      api-client:
+        client-id: api-client
+        client-secret: ${API_CLIENT_SECRET:api-secret-2025}
+        scopes: [read, write, admin]
+        grant-types: [client_credentials]
+        access-token-validity: 1800
+
+  # JWT Configuration
+  jwt:
+    secret: ${JWT_SECRET:globalbooks-jwt-secret-key-2025-very-long-and-secure}
+    expiration: 86400000  # 24 hours
+    refresh-expiration: 604800000  # 7 days
+    issuer: globalbooks-inc
+    audience: globalbooks-api
+    
+  # CORS Configuration
+  cors:
+    allowed-origins:
+      - http://localhost:3000
+      - http://localhost:8080
+      - https://globalbooks.com
+      - https://www.globalbooks.com
+    allowed-methods: [GET, POST, PUT, DELETE, OPTIONS, PATCH]
+    allowed-headers: ["*"]
+    allow-credentials: true
+    max-age: 3600
+    
+  # Rate Limiting
+  rate-limiting:
+    enabled: true
+    requests-per-minute: 100
+    burst-capacity: 200
+    
+  # Security Headers
+  headers:
+    hsts: true
+    content-security-policy: "default-src 'self'; script-src 'self' 'unsafe-inline'"
+    x-frame-options: DENY
+    x-content-type-options: nosniff
+    x-xss-protection: "1; mode=block"
+    
+  # Authentication
+  authentication:
+    password-encoder: bcrypt
+    bcrypt-strength: 12
+    session-management: stateless
+    csrf: disabled
+    
+  # Authorization
+  authorization:
+    # Role-based access control
+    roles:
+      USER: [read, write]
+      ADMIN: [read, write, delete, admin]
+      API_USER: [read, write]
+      GUEST: [read]
+      
+    # Endpoint security
+    endpoints:
+      public:
+        - /actuator/health
+        - /actuator/info
+        - /h2-console/**
+        - /swagger-ui/**
+        - /api-docs/**
+        - /oauth2/**
+        - /auth/**
+        
+      authenticated:
+        - /api/**/orders/**
+        - /api/**/payments/**
+        - /api/**/shipping/**
+        - /api/**/catalog/**
+        
+      admin-only:
+        - /actuator/**
+        - /admin/**
+        - /management/**
+        
+  # Audit Logging
+  audit:
+    enabled: true
+    events:
+      - AUTHENTICATION_SUCCESS
+      - AUTHENTICATION_FAILURE
+      - AUTHORIZATION_SUCCESS
+      - AUTHORIZATION_FAILURE
+      - ACCESS_DENIED
+      
+  # Encryption
+  encryption:
+    algorithm: AES-256-GCM
+    key-size: 256
+    key-derivation: PBKDF2
+    iterations: 100000
+    
+  # Compliance
+  compliance:
+    gdpr: true
+    sox: true
+    pci-dss: false  # Only if handling payment data directly
+    
+  # Monitoring
+  monitoring:
+    security-events: true
+    failed-login-attempts: true
+    suspicious-activity: true
+    token-usage: true 

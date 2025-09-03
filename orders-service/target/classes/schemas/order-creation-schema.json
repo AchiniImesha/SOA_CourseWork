@@ -1,0 +1,138 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Order Creation Schema",
+  "description": "JSON Schema for creating a new order in the GlobalBooks system",
+  "type": "object",
+  "required": [
+    "customerId",
+    "customerEmail",
+    "customerName",
+    "shippingAddress",
+    "billingAddress",
+    "orderItems"
+  ],
+  "properties": {
+    "customerId": {
+      "type": "integer",
+      "description": "Unique identifier for the customer",
+      "minimum": 1,
+      "example": 12345
+    },
+    "customerEmail": {
+      "type": "string",
+      "format": "email",
+      "description": "Customer's email address",
+      "pattern": "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",
+      "example": "customer@example.com"
+    },
+    "customerName": {
+      "type": "string",
+      "description": "Customer's full name",
+      "minLength": 2,
+      "maxLength": 100,
+      "example": "John Doe"
+    },
+    "shippingAddress": {
+      "type": "string",
+      "description": "Complete shipping address",
+      "minLength": 10,
+      "maxLength": 500,
+      "example": "123 Main St, Anytown, ST 12345, USA"
+    },
+    "billingAddress": {
+      "type": "string",
+      "description": "Complete billing address",
+      "minLength": 10,
+      "maxLength": 500,
+      "example": "123 Main St, Anytown, ST 12345, USA"
+    },
+    "paymentMethod": {
+      "type": "string",
+      "description": "Payment method for the order",
+      "enum": ["CREDIT_CARD", "DEBIT_CARD", "PAYPAL", "BANK_TRANSFER"],
+      "default": "CREDIT_CARD",
+      "example": "CREDIT_CARD"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes for the order",
+      "maxLength": 1000,
+      "example": "Please deliver during business hours"
+    },
+    "orderItems": {
+      "type": "array",
+      "description": "List of items to be ordered",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "required": ["isbn", "quantity"],
+        "properties": {
+          "isbn": {
+            "type": "string",
+            "description": "ISBN of the book",
+            "pattern": "^(?:\\d{10}|\\d{13}|\\d{3}-\\d{10}|\\d{1}-\\d{5}-\\d{3}-\\d{1})$",
+            "example": "978-0-7475-3269-9"
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "Quantity of the book to order",
+            "minimum": 1,
+            "maximum": 100,
+            "example": 2
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "applyDiscount": {
+      "type": "boolean",
+      "description": "Whether to apply available discounts",
+      "default": true,
+      "example": true
+    },
+    "rushOrder": {
+      "type": "boolean",
+      "description": "Whether this is a rush order",
+      "default": false,
+      "example": false
+    },
+    "giftWrapping": {
+      "type": "boolean",
+      "description": "Whether to include gift wrapping",
+      "default": false,
+      "example": false
+    },
+    "giftMessage": {
+      "type": "string",
+      "description": "Gift message if gift wrapping is selected",
+      "maxLength": 200,
+      "example": "Happy Birthday!"
+    }
+  },
+  "additionalProperties": false,
+  "examples": [
+    {
+      "customerId": 12345,
+      "customerEmail": "john.doe@example.com",
+      "customerName": "John Doe",
+      "shippingAddress": "123 Main Street, Anytown, ST 12345, USA",
+      "billingAddress": "123 Main Street, Anytown, ST 12345, USA",
+      "paymentMethod": "CREDIT_CARD",
+      "notes": "Please deliver during business hours",
+      "orderItems": [
+        {
+          "isbn": "978-0-7475-3269-9",
+          "quantity": 2
+        },
+        {
+          "isbn": "978-0-7475-3844-6",
+          "quantity": 1
+        }
+      ],
+      "applyDiscount": true,
+      "rushOrder": false,
+      "giftWrapping": false
+    }
+  ]
+} 

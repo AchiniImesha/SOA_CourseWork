@@ -1,0 +1,248 @@
+version: '3.8'
+
+services:
+  # Payment Service - Production Configuration
+  payments-service:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - BUILD_ENV=production
+    container_name: globalbooks-payments-service-prod
+    ports:
+      - "8080:8080"
+    environment:
+      # Application Configuration
+      - SPRING_PROFILES_ACTIVE=production
+      - SERVER_PORT=8080
+      - SPRING_APPLICATION_NAME=payments-service
+      
+      # Database Configuration (PostgreSQL for production)
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/globalbooks_payments
+      - SPRING_DATASOURCE_USERNAME=payments_user
+      - SPRING_DATASOURCE_PASSWORD=payments_password
+      - SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.postgresql.Driver
+      
+      # JPA/Hibernate Configuration
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=validate
+      - SPRING_JPA_SHOW_SQL=false
+      - SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT=org.hibernate.dialect.PostgreSQLDialect
+      - SPRING_JPA_PROPERTIES_HIBERNATE_CONNECTION_POOL_SIZE=20
+      - SPRING_JPA_PROPERTIES_HIBERNATE_JDBC_BATCH_SIZE=25
+      
+      # RabbitMQ Configuration
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - SPRING_RABBITMQ_PORT=5672
+      - SPRING_RABBITMQ_USERNAME=payments_user
+      - SPRING_RABBITMQ_PASSWORD=payments_password
+      - SPRING_RABBITMQ_VIRTUAL_HOST=payments
+      
+      # Redis Configuration
+      - SPRING_REDIS_HOST=redis
+      - SPRING_REDIS_PORT=6379
+      - SPRING_REDIS_PASSWORD=redis_password
+      - SPRING_REDIS_TIMEOUT=2000ms
+      
+      # Logging Configuration
+      - LOGGING_LEVEL_COM_GLOBALBOOKS_PAYMENTS=INFO
+      - LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB=WARN
+      - LOGGING_LEVEL_ORG_HIBERNATE_SQL=WARN
+      - LOGGING_PATTERN_CONSOLE=%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n
+      
+      # Actuator Configuration
+      - MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health,info,metrics,prometheus
+      - MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=when-authorized
+      - MANAGEMENT_SERVER_PORT=8080
+      
+      # Security Configuration
+      - SPRING_SECURITY_ENABLED=true
+      - JWT_SECRET=globalbooks-payments-jwt-secret-key-2025-production
+      - JWT_EXPIRATION=3600000
+      
+      # Payment Processing Configuration
+      - PAYMENT_PROCESSING_TIMEOUT=60000
+      - PAYMENT_MAX_AMOUNT=50000.00
+      - PAYMENT_RETRY_ATTEMPTS=5
+      - PAYMENT_WEBHOOK_URL=https://api.globalbooks.com/webhooks/payments
+      
+      # JVM Configuration (Production optimized)
+      - JAVA_OPTS=-Xmx1g -Xms512m -XX:+UseG1GC -XX:MaxGCPauseMillis=100 -XX:+UseStringDeduplication -XX:+UseCompressedOops
+      
+      # Monitoring Configuration
+      - MANAGEMENT_METRICS_EXPORT_PROMETHEUS_ENABLED=true
+      - MANAGEMENT_METRICS_EXPORT_PROMETHEUS_STEP=30s
+      
+      # Tracing Configuration
+      - SPRING_SLEUTH_SAMPLER_PROBABILITY=0.1
+      - JAEGER_ENDPOINT=http://jaeger:14268/api/traces
+    volumes:
+      - ./logs:/app/logs:rw
+      - ./config:/app/config:ro
+      - payment_data:/app/data:rw
+    networks:
+      - globalbooks-network
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - rabbitmq
+      - redis
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/payments/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '0.5'
+        reservations:
+          memory: 512M
+          cpus: '0.25'
+    labels:
+      - "com.globalbooks.service=payments"
+      - "com.globalbooks.version=1.0.0"
+      - "com.globalbooks.environment=production"
+
+  # PostgreSQL Database (Production)
+  postgres:
+    image: postgres:13-alpine
+    container_name: globalbooks-payments-postgres-prod
+    environment:
+      - POSTGRES_DB=globalbooks_payments
+      - POSTGRES_USER=payments_user
+      - POSTGRES_PASSWORD=payments_password
+      - POSTGRES_INITDB_ARGS=--encoding=UTF-8 --lc-collate=C --lc-ctype=C
+      - POSTGRES_SHARED_PRELOAD_LIBRARIES=pg_stat_statements
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d:ro
+    networks:
+      - globalbooks-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payments_user -d globalbooks_payments"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.25'
+    labels:
+      - "com.globalbooks.service=database"
+      - "com.globalbooks.type=postgresql"
+
+  # RabbitMQ for Message Queuing (Production)
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: globalbooks-payments-rabbitmq-prod
+    environment:
+      - RABBITMQ_DEFAULT_USER=payments_user
+      - RABBITMQ_DEFAULT_PASS=payments_password
+      - RABBITMQ_DEFAULT_VHOST=payments
+      - RABBITMQ_ERLANG_COOKIE=SWQOKODSQALRPCLNMEQG
+      - RABBITMQ_NODE_NAME=rabbit@localhost
+      - RABBITMQ_USE_LONGNAME=true
+      - RABBITMQ_LOGS=-
+      - RABBITMQ_SASL_LOGS=-
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+      - rabbitmq_logs:/var/log/rabbitmq
+    networks:
+      - globalbooks-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.1'
+    labels:
+      - "com.globalbooks.service=message-queue"
+      - "com.globalbooks.type=rabbitmq"
+
+  # Redis for Caching (Production)
+  redis:
+    image: redis:6-alpine
+    container_name: globalbooks-payments-redis-prod
+    command: redis-server --appendonly yes --requirepass redis_password --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - globalbooks-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.1'
+    labels:
+      - "com.globalbooks.service=cache"
+      - "com.globalbooks.type=redis"
+
+  # Nginx Reverse Proxy
+  nginx:
+    image: nginx:alpine
+    container_name: globalbooks-payments-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - nginx_logs:/var/log/nginx
+    networks:
+      - globalbooks-network
+    restart: unless-stopped
+    depends_on:
+      - payments-service
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    labels:
+      - "com.globalbooks.service=proxy"
+      - "com.globalbooks.type=nginx"
+
+networks:
+  globalbooks-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+volumes:
+  postgres_data:
+    driver: local
+  rabbitmq_data:
+    driver: local
+  rabbitmq_logs:
+    driver: local
+  redis_data:
+    driver: local
+  payment_data:
+    driver: local
+  nginx_logs:
+    driver: local 

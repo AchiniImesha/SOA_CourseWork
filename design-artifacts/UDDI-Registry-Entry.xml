@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<uddi:businessEntity xmlns:uddi="urn:uddi-org:api_v3"
+                     businessKey="uuid:12345678-1234-1234-1234-123456789012"
+                     operator="http://localhost:8080/uddi"
+                     authorizedName="admin">
+    
+    <uddi:discoveryURLs>
+        <uddi:discoveryURL useType="businessEntity">http://localhost:8080/uddi/publish/businessEntity/12345678-1234-1234-1234-123456789012</uddi:discoveryURL>
+    </uddi:discoveryURLs>
+    
+    <uddi:name>GlobalBooks Inc.</uddi:name>
+    <uddi:description>Global e-commerce platform for books and publications</uddi:description>
+    
+    <uddi:businessServices>
+        <uddi:businessService serviceKey="uuid:87654321-4321-4321-4321-210987654321"
+                             businessKey="uuid:12345678-1234-1234-1234-123456789012">
+            <uddi:name>CatalogService</uddi:name>
+            <uddi:description>Book catalog and search service providing book information, pricing, and availability</uddi:description>
+            
+            <uddi:bindingTemplates>
+                <uddi:bindingTemplate bindingKey="uuid:11111111-1111-1111-1111-111111111111"
+                                     serviceKey="uuid:87654321-4321-4321-4321-210987654321">
+                    <uddi:description>SOAP endpoint for CatalogService</uddi:description>
+                    <uddi:accessPoint URLType="http">http://localhost:8080/catalog-service/CatalogService</uddi:accessPoint>
+                    
+                    <uddi:tModelInstanceDetails>
+                        <uddi:tModelInstanceInfo tModelKey="uuid:22222222-2222-2222-2222-222222222222">
+                            <uddi:instanceDetails>
+                                <uddi:instanceParms>http://globalbooks.com/catalog</uddi:instanceParms>
+                            </uddi:instanceDetails>
+                        </uddi:tModelInstanceInfo>
+                    </uddi:tModelInstanceDetails>
+                </uddi:bindingTemplate>
+            </uddi:bindingTemplates>
+        </uddi:businessService>
+        
+        <uddi:businessService serviceKey="uuid:87654321-4321-4321-4321-210987654322"
+                             businessKey="uuid:12345678-1234-1234-1234-123456789012">
+            <uddi:name>OrdersService</uddi:name>
+            <uddi:description>Order management and processing service</uddi:description>
+            
+            <uddi:bindingTemplates>
+                <uddi:bindingTemplate bindingKey="uuid:11111111-1111-1111-1111-111111111112"
+                                     serviceKey="uuid:87654321-4321-4321-4321-210987654322">
+                    <uddi:description>REST endpoint for OrdersService</uddi:description>
+                    <uddi:accessPoint URLType="http">http://localhost:8081/orders</uddi:accessPoint>
+                    
+                    <uddi:tModelInstanceDetails>
+                        <uddi:tModelInstanceInfo tModelKey="uuid:22222222-2222-2222-2222-222222222223">
+                            <uddi:instanceDetails>
+                                <uddi:instanceParms>http://globalbooks.com/orders</uddi:instanceParms>
+                            </uddi:instanceDetails>
+                        </uddi:tModelInstanceInfo>
+                    </uddi:tModelInstanceDetails>
+                </uddi:bindingTemplate>
+            </uddi:bindingTemplates>
+        </uddi:businessService>
+        
+        <uddi:businessService serviceKey="uuid:87654321-4321-4321-4321-210987654323"
+                             businessKey="uuid:12345678-1234-1234-1234-123456789012">
+            <uddi:name>PaymentsService</uddi:name>
+            <uddi:description>Payment processing and authorization service</uddi:description>
+            
+            <uddi:bindingTemplates>
+                <uddi:bindingTemplate bindingKey="uuid:11111111-1111-1111-1111-111111111113"
+                                     serviceKey="uuid:87654321-4321-4321-4321-210987654323">
+                    <uddi:description>REST endpoint for PaymentsService</uddi:description>
+                    <uddi:accessPoint URLType="http">http://localhost:8082/payments</uddi:accessPoint>
+                    
+                    <uddi:tModelInstanceDetails>
+                        <uddi:tModelInstanceInfo tModelKey="uuid:22222222-2222-2222-2222-222222222224">
+                            <uddi:instanceDetails>
+                                <uddi:instanceParms>http://globalbooks.com/payments</uddi:instanceParms>
+                            </uddi:instanceDetails>
+                        </uddi:tModelInstanceInfo>
+                    </uddi:tModelInstanceDetails>
+                </uddi:bindingTemplate>
+            </uddi:bindingTemplates>
+        </uddi:businessService>
+        
+        <uddi:businessService serviceKey="uuid:87654321-4321-4321-4321-210987654324"
+                             businessKey="uuid:12345678-1234-1234-1234-123456789012">
+            <uddi:name>ShippingService</uddi:name>
+            <uddi:description>Shipping calculations and carrier management service</uddi:description>
+            
+            <uddi:bindingTemplates>
+                <uddi:bindingTemplate bindingKey="uuid:11111111-1111-1111-1111-111111111114"
+                                     serviceKey="uuid:87654321-4321-4321-4321-210987654324">
+                    <uddi:description>REST endpoint for ShippingService</uddi:description>
+                    <uddi:accessPoint URLType="http">http://localhost:8083/shipping</uddi:accessPoint>
+                    
+                    <uddi:tModelInstanceDetails>
+                        <uddi:tModelInstanceInfo tModelKey="uuid:22222222-2222-2222-2222-222222222225">
+                            <uddi:instanceDetails>
+                                <uddi:instanceParms>http://globalbooks.com/shipping</uddi:instanceParms>
+                            </uddi:instanceDetails>
+                        </uddi:tModelInstanceInfo>
+                    </uddi:bindingTemplate>
+            </uddi:bindingTemplates>
+        </uddi:businessService>
+    </uddi:businessServices>
+    
+    <uddi:categoryBag>
+        <uddi:keyedReference tModelKey="uuid:33333333-3333-3333-3333-333333333333"
+                             keyName="Industry"
+                             keyValue="54"/>
+        <uddi:keyedReference tModelKey="uuid:44444444-4444-4444-4444-444444444444"
+                             keyName="Geography"
+                             keyValue="US"/>
+        <uddi:keyedReference tModelKey="uuid:55555555-5555-5555-5555-555555555555"
+                             keyName="Service Type"
+                             keyValue="E-commerce"/>
+    </uddi:categoryBag>
+    
+</uddi:businessEntity> 

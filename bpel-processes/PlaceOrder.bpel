@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<process name="PlaceOrder" 
+         targetNamespace="http://globalbooks.com/bpel/PlaceOrder"
+         xmlns="http://docs.oasis-open.org/wsbpel/2.0/process/executable"
+         xmlns:bpws="http://docs.oasis-open.org/wsbpel/2.0/process/executable"
+         xmlns:ns1="http://globalbooks.com/catalog/v1"
+         xmlns:ns2="http://globalbooks.com/orders/v1"
+         xmlns:ns3="http://globalbooks.com/payments/v1"
+         xmlns:ns4="http://globalbooks.com/shipping/v1"
+         xmlns:ns5="http://globalbooks.com/common/v1"
+         xmlns:plnk="http://docs.oasis-open.org/wsbpel/2.0/plnktype"
+         xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+
+    <!-- Partner Links -->
+    <partnerLinks>
+        <partnerLink name="customer" partnerLinkType="ns5:CustomerOrderPT" myRole="orderProcessor"/>
+        <partnerLink name="catalogService" partnerLinkType="ns1:CatalogServicePT" partnerRole="catalogService"/>
+        <partnerLink name="ordersService" partnerLinkType="ns2:OrdersServicePT" partnerRole="ordersService"/>
+        <partnerLink name="paymentsService" partnerLinkType="ns3:PaymentsServicePT" partnerRole="paymentsService"/>
+        <partnerLink name="shippingService" partnerLinkType="ns4:ShippingServicePT" partnerRole="shippingService"/>
+    </partnerLinks>
+
+    <!-- Variables -->
+    <variables>
+        <!-- Input/Output -->
+        <variable name="orderRequest" messageType="ns5:PlaceOrderRequest"/>
+        <variable name="orderResponse" messageType="ns5:PlaceOrderResponse"/>
+        
+        <!-- Internal Process Variables -->
+        <variable name="catalogRequest" messageType="ns1:PriceLookupRequest"/>
+        <variable name="catalogResponse" messageType="ns1:PriceLookupResponse"/>
+        <variable name="orderCreateRequest" messageType="ns2:CreateOrderRequest"/>
+        <variable name="orderCreateResponse" messageType="ns2:CreateOrderResponse"/>
+        <variable name="paymentRequest" messageType="ns3:ProcessPaymentRequest"/>
+        <variable name="paymentResponse" messageType="ns3:ProcessPaymentResponse"/>
+        <variable name="shippingRequest" messageType="ns4:CalculateShippingRequest"/>
+        <variable name="shippingResponse" messageType="ns4:CalculateShippingResponse"/>
+        
+        <!-- Error Handling -->
+        <variable name="faultData" messageType="ns5:OrderFault"/>
+        
+        <!-- Loop Control -->
+        <variable name="orderItems" messageType="ns5:OrderItemsList"/>
+        <variable name="currentItem" messageType="ns5:OrderItem"/>
+        <variable name="itemIndex" type="xsd:int"/>
+        <variable name="totalPrice" type="xsd:decimal"/>
+        <variable name="totalQuantity" type="xsd:int"/>
+    </variables>
+
+    <!-- Main Process Flow -->
+    <sequence name="PlaceOrderSequence">
+        
+        <!-- Receive Order Request -->
+        <receive name="ReceiveOrderRequest" 
+                 partnerLink="customer" 
+                 portType="ns5:CustomerOrderPT" 
+                 operation="placeOrder" 
+                 variable="orderRequest" 
+                 createInstance="yes">
+            <correlations>
+                <correlation set="OrderCorrelationSet" initiate="yes"/>
+            </correlations>
+        </receive>
+
+        <!-- Initialize Process Variables -->
+        <assign name="InitializeVariables">
+            <copy>
+                <from variable="orderRequest" part="orderItems"/>
+                <to variable="orderItems"/>
+            </copy>
+            <copy>
+                <from>0</from>
+                <to variable="itemIndex"/>
+            </copy>
+            <copy>
+                <from>0.0</from>
+                <to variable="totalPrice"/>
+            </copy>
+            <copy>
+                <from>0</from>
+                <to variable="totalQuantity"/>
+            </copy>
+        </assign>
+
+        <!-- Loop through Order Items for Price Lookup -->
+        <while name="PriceLookupLoop" condition="bpws:getVariableData('itemIndex') &lt; bpws:getVariableData('orderItems', 'count')">
+            
+            <!-- Get Current Item -->
+            <assign name="GetCurrentItem">
+                <copy>
+                    <from>bpws:getVariableData('orderItems', 'item', bpws:getVariableData('itemIndex'))</from>
+                    <to variable="currentItem"/>
+                </copy>
+            </assign>
+
+            <!-- Prepare Catalog Service Request -->
+            <assign name="PrepareCatalogRequest">
+                <copy>
+                    <from variable="currentItem" part="isbn"/>
+                    <to variable="catalogRequest" part="isbn"/>
+                </copy>
+                <copy>
+                    <from variable="currentItem" part="quantity"/>
+                    <to variable="catalogRequest" part="quantity"/>
+                </copy>
+            </assign>
+
+            <!-- Invoke Catalog Service for Price Lookup -->
+            <invoke name="InvokeCatalogService" 
+                    partnerLink="catalogService" 
+                    portType="ns1:CatalogServicePT" 
+                    operation="lookupPrice" 
+                    inputVariable="catalogRequest" 
+                    outputVariable="catalogResponse">
+                <correlations>
+                    <correlation set="OrderCorrelationSet"/>
+                </correlations>
+            </invoke>
+
+            <!-- Update Total Price and Quantity -->
+            <assign name="UpdateTotals">
+                <copy>
+                    <from>bpws:getVariableData('totalPrice') + bpws:getVariableData('catalogResponse', 'totalPrice')</from>
+                    <to variable="totalPrice"/>
+                </copy>
+                <copy>
+                    <from>bpws:getVariableData('totalQuantity') + bpws:getVariableData('currentItem', 'quantity')</from>
+                    <to variable="totalQuantity"/>
+                </copy>
+            </assign>
+
+            <!-- Increment Item Index -->
+            <assign name="IncrementIndex">
+                <copy>
+                    <from>bpws:getVariableData('itemIndex') + 1</from>
+                    <to variable="itemIndex"/>
+                </copy>
+            </assign>
+        </while>
+
+        <!-- Calculate Shipping -->
+        <invoke name="InvokeShippingService" 
+                partnerLink="shippingService" 
+                portType="ns4:ShippingServicePT" 
+                operation="calculateShipping" 
+                inputVariable="shippingRequest" 
+                outputVariable="shippingResponse">
+            <correlations>
+                <correlation set="OrderCorrelationSet"/>
+            </correlations>
+        </invoke>
+
+        <!-- Prepare Order Creation Request -->
+        <assign name="PrepareOrderRequest">
+            <copy>
+                <from variable="orderRequest" part="customerId"/>
+                <to variable="orderCreateRequest" part="customerId"/>
+            </copy>
+            <copy>
+                <from variable="orderRequest" part="customerEmail"/>
+                <to variable="orderCreateRequest" part="customerEmail"/>
+            </copy>
+            <copy>
+                <from variable="orderRequest" part="customerName"/>
+                <to variable="orderCreateRequest" part="customerName"/>
+            </copy>
+            <copy>
+                <from variable="orderRequest" part="shippingAddress"/>
+                <to variable="orderCreateRequest" part="shippingAddress"/>
+            </copy>
+            <copy>
+                <from variable="orderRequest" part="billingAddress"/>
+                <to variable="orderCreateRequest" part="billingAddress"/>
+            </copy>
+            <copy>
+                <from variable="orderRequest" part="orderItems"/>
+                <to variable="orderCreateRequest" part="orderItems"/>
+            </copy>
+            <copy>
+                <from>bpws:getVariableData('totalPrice') + bpws:getVariableData('shippingResponse', 'shippingCost')</from>
+                <to variable="orderCreateRequest" part="totalAmount"/>
+            </copy>
+        </assign>
+
+        <!-- Create Order -->
+        <invoke name="InvokeOrdersService" 
+                partnerLink="ordersService" 
+                portType="ns2:OrdersServicePT" 
+                operation="createOrder" 
+                inputVariable="orderCreateRequest" 
+                outputVariable="orderCreateResponse">
+            <correlations>
+                <correlation set="OrderCorrelationSet"/>
+            </correlations>
+        </invoke>
+
+        <!-- Process Payment -->
+        <invoke name="InvokePaymentsService" 
+                partnerLink="paymentsService" 
+                portType="ns3:PaymentsServicePT" 
+                operation="processPayment" 
+                inputVariable="paymentRequest" 
+                outputVariable="paymentResponse">
+            <correlations>
+                <correlation set="OrderCorrelationSet"/>
+            </correlations>
+        </invoke>
+
+        <!-- Prepare Response -->
+        <assign name="PrepareResponse">
+            <copy>
+                <from variable="orderCreateResponse" part="orderId"/>
+                <to variable="orderResponse" part="orderId"/>
+            </copy>
+            <copy>
+                <from variable="orderCreateResponse" part="orderNumber"/>
+                <to variable="orderResponse" part="orderNumber"/>
+            </copy>
+            <copy>
+                <from variable="orderCreateResponse" part="status"/>
+                <to variable="orderResponse" part="status"/>
+            </copy>
+            <copy>
+                <from variable="paymentResponse" part="paymentStatus"/>
+                <to variable="orderResponse" part="paymentStatus"/>
+            </copy>
+            <copy>
+                <from variable="shippingResponse" part="estimatedDelivery"/>
+                <to variable="orderResponse" part="estimatedDelivery"/>
+            </copy>
+            <copy>
+                <from>bpws:getVariableData('totalPrice') + bpws:getVariableData('shippingResponse', 'shippingCost')</from>
+                <to variable="orderResponse" part="totalAmount"/>
+            </copy>
+        </assign>
+
+        <!-- Reply to Customer -->
+        <reply name="ReplyToCustomer" 
+               partnerLink="customer" 
+               portType="ns5:CustomerOrderPT" 
+               operation="placeOrder" 
+               variable="orderResponse">
+            <correlations>
+                <correlation set="OrderCorrelationSet"/>
+            </correlations>
+        </reply>
+
+    </sequence>
+
+    <!-- Fault Handling -->
+    <faultHandlers>
+        <catch faultName="ns5:CatalogServiceFault" faultVariable="faultData">
+            <sequence>
+                <assign name="SetCatalogFault">
+                    <copy>
+                        <from>'CATALOG_SERVICE_ERROR'</from>
+                        <to variable="orderResponse" part="errorCode"/>
+                    </copy>
+                    <copy>
+                        <from>'Failed to lookup book prices from catalog service'</from>
+                        <to variable="orderResponse" part="errorMessage"/>
+                    </copy>
+                </assign>
+                <reply name="ReplyCatalogFault" 
+                       partnerLink="customer" 
+                       portType="ns5:CustomerOrderPT" 
+                       operation="placeOrder" 
+                       variable="orderResponse" 
+                       faultName="ns5:OrderFault"/>
+            </sequence>
+        </catch>
+        
+        <catch faultName="ns5:OrdersServiceFault" faultVariable="faultData">
+            <sequence>
+                <assign name="SetOrdersFault">
+                    <copy>
+                        <from>'ORDERS_SERVICE_ERROR'</from>
+                        <to variable="orderResponse" part="errorCode"/>
+                    </copy>
+                    <copy>
+                        <from>'Failed to create order in orders service'</from>
+                        <to variable="orderResponse" part="errorMessage"/>
+                    </copy>
+                </assign>
+                <reply name="ReplyOrdersFault" 
+                       partnerLink="customer" 
+                       portType="ns5:CustomerOrderPT" 
+                       operation="placeOrder" 
+                       variable="orderResponse" 
+                       faultName="ns5:OrderFault"/>
+            </sequence>
+        </catch>
+        
+        <catch faultName="ns5:PaymentsServiceFault" faultVariable="faultData">
+            <sequence>
+                <assign name="SetPaymentsFault">
+                    <copy>
+                        <from>'PAYMENTS_SERVICE_ERROR'</from>
+                        <to variable="orderResponse" part="errorCode"/>
+                    </copy>
+                    <copy>
+                        <from>'Failed to process payment'</from>
+                        <to variable="orderResponse" part="errorMessage"/>
+                    </copy>
+                </assign>
+                <reply name="ReplyPaymentsFault" 
+                       partnerLink="customer" 
+                       portType="ns5:CustomerOrderPT" 
+                       operation="placeOrder" 
+                       variable="orderResponse" 
+                       faultName="ns5:OrderFault"/>
+            </sequence>
+        </catch>
+        
+        <catch faultName="ns5:ShippingServiceFault" faultVariable="faultData">
+            <sequence>
+                <assign name="SetShippingFault">
+                    <copy>
+                        <from>'SHIPPING_SERVICE_ERROR'</from>
+                        <to variable="orderResponse" part="errorCode"/>
+                    </copy>
+                    <copy>
+                        <from>'Failed to calculate shipping'</from>
+                        <to variable="orderResponse" part="errorMessage"/>
+                    </copy>
+                </assign>
+                <reply name="ReplyShippingFault" 
+                       partnerLink="customer" 
+                       portType="ns5:CustomerOrderPT" 
+                       operation="placeOrder" 
+                       variable="orderResponse" 
+                       faultName="ns5:OrderFault"/>
+            </sequence>
+        </catch>
+        
+        <catchAll>
+            <sequence>
+                <assign name="SetGenericFault">
+                    <copy>
+                        <from>'GENERIC_ERROR'</from>
+                        <to variable="orderResponse" part="errorCode"/>
+                    </copy>
+                    <copy>
+                        <from>'An unexpected error occurred during order processing'</from>
+                        <to variable="orderResponse" part="errorMessage"/>
+                    </copy>
+                </assign>
+                <reply name="ReplyGenericFault" 
+                       partnerLink="customer" 
+                       portType="ns5:CustomerOrderPT" 
+                       operation="placeOrder" 
+                       variable="orderResponse" 
+                       faultName="ns5:OrderFault"/>
+            </sequence>
+        </catchAll>
+    </faultHandlers>
+
+    <!-- Correlation Sets -->
+    <correlationSets>
+        <correlationSet name="OrderCorrelationSet" properties="ns5:orderId"/>
+    </correlationSets>
+
+</process> 

@@ -1,0 +1,220 @@
+# GlobalBooks Inc. - RabbitMQ Integration Configuration
+# Centralized configuration for all microservices
+
+rabbitmq:
+  # Connection Configuration
+  connection:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    virtual-host: ${RABBITMQ_VHOST:/}
+    
+    # Connection Pool Settings
+    connection-timeout: 30000
+    requested-heart-beat: 60
+    connection-factory:
+      cache-size: 25
+      channel-cache-size: 25
+      channel-checkout-timeout: 0
+    
+    # Publisher Settings
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    
+    # Consumer Settings
+    listener:
+      simple:
+        acknowledge-mode: manual
+        prefetch: 10
+        concurrency: 5
+        max-concurrency: 20
+        retry:
+          enabled: true
+          initial-interval: 1000
+          max-attempts: 3
+          max-interval: 10000
+          multiplier: 2.0
+
+# Queue Definitions
+queues:
+  # Order Processing
+  order-created:
+    name: order.created
+    durable: true
+    auto-delete: false
+    arguments:
+      x-message-ttl: 300000  # 5 minutes
+      x-max-length: 1000
+      x-overflow: drop-head
+      x-dead-letter-exchange: order-dlx
+      x-dead-letter-routing-key: order-failed
+  
+  order-updated:
+    name: order.updated
+    durable: true
+    auto-delete: false
+    arguments:
+      x-message-ttl: 300000
+  
+  order-cancelled:
+    name: order.cancelled
+    durable: true
+    auto-delete: false
+    arguments:
+      x-message-ttl: 300000
+  
+  # Payment Processing
+  payment-requested:
+    name: payment.requested
+    durable: true
+    auto-delete: false
+    arguments:
+      x-message-ttl: 300000
+      x-max-length: 1000
+      x-overflow: drop-head
+      x-dead-letter-exchange: payment-dlx
+      x-dead-letter-routing-key: payment-failed
+  
+  payment-processed:
+    name: payment.processed
+    durable: true
+    auto-delete: false
+    arguments:
+      x-message-ttl: 600000  # 10 minutes
+  
+  payment-failed:
+    name: payment.failed
+    durable: true
+    auto-delete: false
+    arguments:
+      x-message-ttl: 86400000  # 24 hours
+  
+  # Shipping Processing
+  shipping-requested:
+    name: shipping.requested
+    durable: true
+    auto-delete: false
+    arguments:
+      x-message-ttl: 300000
+      x-max-length: 1000
+      x-overflow: drop-head
+      x-dead-letter-exchange: shipping-dlx
+      x-dead-letter-routing-key: shipping-failed
+  
+  shipping-calculated:
+    name: shipping.calculated
+    durable: true
+    auto-delete: false
+    arguments:
+      x-message-ttl: 600000
+  
+  shipping-updated:
+    name: shipping.updated
+    durable: true
+    auto-delete: false
+    arguments:
+      x-message-ttl: 600000
+  
+  shipping-failed:
+    name: shipping.failed
+    durable: true
+    auto-delete: false
+    arguments:
+      x-message-ttl: 86400000
+  
+  # Catalog Updates
+  inventory-updated:
+    name: inventory.updated
+    durable: true
+    auto-delete: false
+    arguments:
+      x-message-ttl: 300000
+  
+  book-availability-changed:
+    name: book.availability.changed
+    durable: true
+    auto-delete: false
+    arguments:
+      x-message-ttl: 300000
+
+# Dead Letter Exchanges
+dead-letter-exchanges:
+  order-dlx:
+    name: order-dlx
+    type: direct
+    durable: true
+    auto-delete: false
+  
+  payment-dlx:
+    name: payment-dlx
+    type: direct
+    durable: true
+    auto-delete: false
+  
+  shipping-dlx:
+    name: shipping-dlx
+    type: direct
+    durable: true
+    auto-delete: false
+  
+  catalog-dlx:
+    name: catalog-dlx
+    type: direct
+    durable: true
+    auto-delete: false
+
+# Routing Keys
+routing-keys:
+  # Order Events
+  order-created: order.created
+  order-updated: order.updated
+  order-cancelled: order.cancelled
+  
+  # Payment Events
+  payment-requested: payment.requested
+  payment-processed: payment.processed
+  payment-failed: payment.failed
+  
+  # Shipping Events
+  shipping-requested: shipping.requested
+  shipping-calculated: shipping.calculated
+  shipping-updated: shipping.updated
+  shipping-failed: shipping.failed
+  
+  # Catalog Events
+  inventory-updated: inventory.updated
+  book-availability-changed: book.availability.changed
+
+# Message Patterns
+message-patterns:
+  # Request-Response Pattern
+  request-response:
+    timeout: 30000
+    retry-attempts: 3
+    retry-delay: 1000
+  
+  # Publish-Subscribe Pattern
+  pub-sub:
+    fanout-exchanges: true
+    topic-exchanges: true
+  
+  # Dead Letter Pattern
+  dead-letter:
+    max-retries: 3
+    retry-delay: 5000
+    final-destination: failed-messages
+
+# Monitoring and Management
+monitoring:
+  enabled: true
+  metrics:
+    - queue-depth
+    - message-rate
+    - error-rate
+    - response-time
+  
+  alerts:
+    queue-depth-threshold: 1000
+    error-rate-threshold: 0.05
+    response-time-threshold: 5000 

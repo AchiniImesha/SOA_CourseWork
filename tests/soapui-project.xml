@@ -1,0 +1,400 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:soapui-project id="catalog-service-tests" name="CatalogService Tests" resourceRoot="" soapui-version="5.7.0" abortOnError="false" runType="SEQUENTIAL" xmlns:con="http://eviware.com/soapui/config">
+  <con:settings/>
+  <con:interface xsi:type="con:WsdlInterface" id="catalog-service-interface" name="CatalogService" type="wsdl" wsdlVersion="1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <con:settings/>
+    <con:definitionCache type="TEXT" rootPart="http://localhost:8080/catalog-service/CatalogService?wsdl">
+      <con:part>
+        <con:content><![CDATA[<wsdl:definitions name="CatalogService" targetNamespace="http://globalbooks.com/catalog/v1" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="http://globalbooks.com/catalog/v1" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <!-- WSDL content will be loaded from the service endpoint -->
+</wsdl:definitions>]]></con:content>
+        <con:type>http://schemas.xmlsoap.org/wsdl/</con:type>
+      </con:part>
+    </con:definitionCache>
+    <con:endpoints>
+      <con:endpoint>http://localhost:8080/catalog-service/CatalogService</con:endpoint>
+    </con:endpoints>
+    <con:operation id="search-books-operation" name="searchBooks" bindingOperationName="searchBooks" type="request-response" outputName="BookSearchResponse" inputName="BookSearchRequest" namespace="http://globalbooks.com/catalog/v1">
+      <con:settings/>
+      <con:call id="search-books-call" name="searchBooks Request 1">
+        <con:settings/>
+        <con:encoding>UTF-8</con:encoding>
+        <con:endpoint>http://localhost:8080/catalog-service/CatalogService</con:endpoint>
+        <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:cat="http://globalbooks.com/catalog/v1">
+   <soapenv:Header>
+      <wsse:Security xmlns:wsse="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd">
+         <wsse:UsernameToken>
+            <wsse:Username>testuser</wsse:Username>
+            <wsse:Password>testpass</wsse:Password>
+         </wsse:UsernameToken>
+      </wsse:Security>
+   </soapenv:Header>
+   <soapenv:Body>
+      <cat:searchBooks>
+         <cat:searchTerm>Harry Potter</cat:searchTerm>
+         <cat:category>Fantasy</cat:category>
+         <cat:minPrice>10.00</cat:minPrice>
+         <cat:maxPrice>20.00</cat:maxPrice>
+         <cat:author>J.K. Rowling</cat:author>
+      </cat:searchBooks>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+        <con:assertion type="SOAP Response" id="soap-response-assertion"/>
+        <con:assertion type="Schema Compliance" id="schema-compliance-assertion"/>
+        <con:assertion type="Response SLA" id="response-sla-assertion">
+          <con:configuration>
+            <timeout>5000</timeout>
+          </con:configuration>
+        </con:assertion>
+        <con:assertion type="Contains" id="contains-assertion">
+          <con:configuration>
+            <token>Harry Potter</token>
+            <ignoreCase>true</ignoreCase>
+            <useRegEx>false</useRegEx>
+          </con:configuration>
+        </con:assertion>
+      </con:call>
+    </con:operation>
+    <con:operation id="lookup-price-operation" name="lookupPrice" bindingOperationName="lookupPrice" type="request-response" outputName="PriceLookupResponse" inputName="PriceLookupRequest" namespace="http://globalbooks.com/catalog/v1">
+      <con:settings/>
+      <con:call id="lookup-price-call" name="lookupPrice Request 1">
+        <con:settings/>
+        <con:encoding>UTF-8</con:encoding>
+        <con:endpoint>http://localhost:8080/catalog-service/CatalogService</con:endpoint>
+        <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:cat="http://globalbooks.com/catalog/v1">
+   <soapenv:Header>
+      <wsse:Security xmlns:wsse="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd">
+         <wsse:UsernameToken>
+            <wsse:Username>testuser</wsse:Username>
+            <wsse:Password>testpass</wsse:Password>
+         </wsse:UsernameToken>
+      </wsse:Security>
+   </soapenv:Header>
+   <soapenv:Body>
+      <cat:lookupPrice>
+         <cat:isbn>978-0-7475-3269-9</cat:isbn>
+         <cat:quantity>2</cat:quantity>
+      </cat:lookupPrice>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+        <con:assertion type="SOAP Response" id="soap-response-assertion-2"/>
+        <con:assertion type="Schema Compliance" id="schema-compliance-assertion-2"/>
+        <con:assertion type="Response SLA" id="response-sla-assertion-2">
+          <con:configuration>
+            <timeout>5000</timeout>
+          </con:configuration>
+        </con:assertion>
+        <con:assertion type="Contains" id="contains-assertion-2">
+          <con:configuration>
+            <token>978-0-7475-3269-9</token>
+            <ignoreCase>false</ignoreCase>
+            <useRegEx>false</useRegEx>
+          </con:configuration>
+        </con:assertion>
+      </con:call>
+    </con:operation>
+    <con:operation id="update-inventory-operation" name="updateInventory" bindingOperationName="updateInventory" type="request-response" outputName="InventoryUpdateResponse" inputName="InventoryUpdateRequest" namespace="http://globalbooks.com/catalog/v1">
+      <con:settings/>
+      <con:call id="update-inventory-call" name="updateInventory Request 1">
+        <con:settings/>
+        <con:encoding>UTF-8</con:encoding>
+        <con:endpoint>http://localhost:8080/catalog-service/CatalogService</con:endpoint>
+        <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:cat="http://globalbooks.com/catalog/v1">
+   <soapenv:Header>
+      <wsse:Security xmlns:wsse="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd">
+         <wsse:UsernameToken>
+            <wsse:Username>testuser</wsse:Username>
+            <wsse:Password>testpass</wsse:Password>
+         </wsse:UsernameToken>
+      </wsse:Security>
+   </soapenv:Header>
+   <soapenv:Body>
+      <cat:updateInventory>
+         <cat:isbn>978-0-7475-3269-9</cat:isbn>
+         <cat:quantityChange>5</cat:quantityChange>
+         <cat:operation>ADD</cat:operation>
+      </cat:updateInventory>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+        <con:assertion type="SOAP Response" id="soap-response-assertion-3"/>
+        <con:assertion type="Schema Compliance" id="schema-compliance-assertion-3"/>
+        <con:assertion type="Response SLA" id="response-sla-assertion-3">
+          <con:configuration>
+            <timeout>5000</timeout>
+          </con:configuration>
+        </con:assertion>
+        <con:assertion type="Contains" id="contains-assertion-3">
+          <con:configuration>
+            <token>true</token>
+            <ignoreCase>false</ignoreCase>
+            <useRegEx>false</useRegEx>
+          </con:configuration>
+        </con:assertion>
+      </con:call>
+    </con:operation>
+    <con:operation id="get-book-details-operation" name="getBookDetails" bindingOperationName="getBookDetails" type="request-response" outputName="Book" inputName="BookSearchRequest" namespace="http://globalbooks.com/catalog/v1">
+      <con:settings/>
+      <con:call id="get-book-details-call" name="getBookDetails Request 1">
+        <con:settings/>
+        <con:encoding>UTF-8</con:encoding>
+        <con:endpoint>http://localhost:8080/catalog-service/CatalogService</con:endpoint>
+        <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:cat="http://globalbooks.com/catalog/v1">
+   <soapenv:Header>
+      <wsse:Security xmlns:wsse="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd">
+         <wsse:UsernameToken>
+            <wsse:Username>testuser</wsse:Username>
+            <wsse:Password>testpass</wsse:Password>
+         </wsse:UsernameToken>
+      </wsse:Security>
+   </soapenv:Header>
+   <soapenv:Body>
+      <cat:getBookDetails>
+         <cat:isbn>978-0-7475-3269-9</cat:isbn>
+      </cat:getBookDetails>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+        <con:assertion type="SOAP Response" id="soap-response-assertion-4"/>
+        <con:assertion type="Schema Compliance" id="schema-compliance-assertion-4"/>
+        <con:assertion type="Response SLA" id="response-sla-assertion-4">
+          <con:configuration>
+            <timeout>5000</timeout>
+          </con:configuration>
+        </con:assertion>
+        <con:assertion type="Contains" id="contains-assertion-4">
+          <con:configuration>
+            <token>Harry Potter and the Philosopher's Stone</token>
+            <ignoreCase>true</ignoreCase>
+            <useRegEx>false</useRegEx>
+          </con:configuration>
+        </con:assertion>
+      </con:call>
+    </con:operation>
+    <con:operation id="get-health-status-operation" name="getHealthStatus" bindingOperationName="getHealthStatus" type="request-response" outputName="healthStatus" inputName="getHealthStatus" namespace="http://globalbooks.com/catalog/v1">
+      <con:settings/>
+      <con:call id="get-health-status-call" name="getHealthStatus Request 1">
+        <con:settings/>
+        <con:encoding>UTF-8</con:encoding>
+        <con:endpoint>http://localhost:8080/catalog-service/CatalogService</con:endpoint>
+        <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:cat="http://globalbooks.com/catalog/v1">
+   <soapenv:Body>
+      <cat:getHealthStatus/>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+        <con:assertion type="SOAP Response" id="soap-response-assertion-5"/>
+        <con:assertion type="Response SLA" id="response-sla-assertion-5">
+          <con:configuration>
+            <timeout>5000</timeout>
+          </con:configuration>
+        </con:assertion>
+        <con:assertion type="Contains" id="contains-assertion-5">
+          <con:configuration>
+            <token>HEALTHY</token>
+            <ignoreCase>true</ignoreCase>
+            <useRegEx>false</useRegEx>
+          </con:configuration>
+        </con:assertion>
+      </con:call>
+    </con:operation>
+  </con:interface>
+  <con:testSuite id="catalog-service-test-suite" name="CatalogService Test Suite">
+    <con:settings/>
+    <con:runType>SEQUENTIAL</con:runType>
+    <con:testCase id="search-books-test-case" name="Search Books Test Case">
+      <con:settings/>
+      <con:testStep type="request" id="search-books-test-step" name="Search Books Test">
+        <con:settings/>
+        <con:config xsi:type="con:RequestStepConfig" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+          <con:interface>catalog-service-interface</con:interface>
+          <con:operation>searchBooks</con:operation>
+          <con:request name="Search Books Test" id="search-books-test-request">
+            <con:settings>
+              <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting>
+            </con:settings>
+            <con:encoding>UTF-8</con:encoding>
+            <con:endpoint>http://localhost:8080/catalog-service/CatalogService</con:endpoint>
+            <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:cat="http://globalbooks.com/catalog/v1">
+   <soapenv:Header>
+      <wsse:Security xmlns:wsse="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd">
+         <wsse:UsernameToken>
+            <wsse:Username>testuser</wsse:Username>
+            <wsse:Password>testpass</wsse:Password>
+         </wsse:UsernameToken>
+      </wsse:Security>
+   </soapenv:Header>
+   <soapenv:Body>
+      <cat:searchBooks>
+         <cat:searchTerm>Harry Potter</cat:searchTerm>
+         <cat:category>Fantasy</cat:category>
+         <cat:minPrice>10.00</cat:minPrice>
+         <cat:maxPrice>20.00</cat:maxPrice>
+         <cat:author>J.K. Rowling</cat:author>
+      </cat:searchBooks>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+            <con:assertion type="SOAP Response" id="soap-response-assertion-test"/>
+            <con:assertion type="Schema Compliance" id="schema-compliance-assertion-test"/>
+            <con:assertion type="Response SLA" id="response-sla-assertion-test">
+              <con:configuration>
+                <timeout>5000</timeout>
+              </con:configuration>
+            </con:assertion>
+            <con:assertion type="Contains" id="contains-assertion-test">
+              <con:configuration>
+                <token>Harry Potter</token>
+                <ignoreCase>true</ignoreCase>
+                <useRegEx>false</useRegEx>
+              </con:configuration>
+            </con:assertion>
+            <con:assertion type="XPath Match" id="xpath-match-assertion">
+              <con:configuration>
+                <path>//cat:title[contains(text(),'Harry Potter')]</path>
+                <content>true</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+          </con:request>
+        </con:config>
+      </con:testStep>
+    </con:testCase>
+    <con:testCase id="price-lookup-test-case" name="Price Lookup Test Case">
+      <con:settings/>
+      <con:testStep type="request" id="price-lookup-test-step" name="Price Lookup Test">
+        <con:settings/>
+        <con:config xsi:type="con:RequestStepConfig" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+          <con:interface>catalog-service-interface</con:interface>
+          <con:operation>lookupPrice</con:operation>
+          <con:request name="Price Lookup Test" id="price-lookup-test-request">
+            <con:settings>
+              <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting>
+            </con:settings>
+            <con:encoding>UTF-8</con:encoding>
+            <con:endpoint>http://localhost:8080/catalog-service/CatalogService</con:endpoint>
+            <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:cat="http://globalbooks.com/catalog/v1">
+   <soapenv:Header>
+      <wsse:Security xmlns:wsse="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd">
+         <wsse:UsernameToken>
+            <wsse:Username>testuser</wsse:Username>
+            <wsse:Password>testpass</wsse:Password>
+         </wsse:UsernameToken>
+      </wsse:Security>
+   </soapenv:Header>
+   <soapenv:Body>
+      <cat:lookupPrice>
+         <cat:isbn>978-0-7475-3269-9</cat:isbn>
+         <cat:quantity>2</cat:quantity>
+      </cat:lookupPrice>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+            <con:assertion type="SOAP Response" id="soap-response-assertion-test-2"/>
+            <con:assertion type="Schema Compliance" id="schema-compliance-assertion-test-2"/>
+            <con:assertion type="Response SLA" id="response-sla-assertion-test-2">
+              <con:configuration>
+                <timeout>5000</timeout>
+              </con:configuration>
+            </con:assertion>
+            <con:assertion type="XPath Match" id="xpath-match-assertion-2">
+              <con:configuration>
+                <path>//cat:unitPrice</path>
+                <content>12.99</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+          </con:request>
+        </con:config>
+      </con:testStep>
+    </con:testCase>
+    <con:testCase id="inventory-update-test-case" name="Inventory Update Test Case">
+      <con:settings/>
+      <con:testStep type="request" id="inventory-update-test-step" name="Inventory Update Test">
+        <con:settings/>
+        <con:config xsi:type="con:RequestStepConfig" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+          <con:interface>catalog-service-interface</con:interface>
+          <con:operation>updateInventory</con:operation>
+          <con:request name="Inventory Update Test" id="inventory-update-test-request">
+            <con:settings>
+              <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting>
+            </con:settings>
+            <con:encoding>UTF-8</con:encoding>
+            <con:endpoint>http://localhost:8080/catalog-service/CatalogService</con:endpoint>
+            <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:cat="http://globalbooks.com/catalog/v1">
+   <soapenv:Header>
+      <wsse:Security xmlns:wsse="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd">
+         <wsse:UsernameToken>
+            <wsse:Username>testuser</wsse:Username>
+            <wsse:Password>testpass</wsse:Password>
+         </wsse:UsernameToken>
+      </wsse:Security>
+   </soapenv:Header>
+   <soapenv:Body>
+      <cat:updateInventory>
+         <cat:isbn>978-0-7475-3269-9</cat:isbn>
+         <cat:quantityChange>5</cat:quantityChange>
+         <cat:operation>ADD</cat:operation>
+      </cat:updateInventory>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+            <con:assertion type="SOAP Response" id="soap-response-assertion-test-3"/>
+            <con:assertion type="Schema Compliance" id="schema-compliance-assertion-test-3"/>
+            <con:assertion type="Response SLA" id="response-sla-assertion-test-3">
+              <con:configuration>
+                <timeout>5000</timeout>
+              </con:configuration>
+            </con:assertion>
+            <con:assertion type="XPath Match" id="xpath-match-assertion-3">
+              <con:configuration>
+                <path>//cat:success</path>
+                <content>true</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+          </con:request>
+        </con:config>
+      </con:testStep>
+    </con:testCase>
+    <con:testCase id="health-check-test-case" name="Health Check Test Case">
+      <con:settings/>
+      <con:testStep type="request" id="health-check-test-step" name="Health Check Test">
+        <con:settings/>
+        <con:config xsi:type="con:RequestStepConfig" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+          <con:interface>catalog-service-interface</con:interface>
+          <con:operation>getHealthStatus</con:operation>
+          <con:request name="Health Check Test" id="health-check-test-request">
+            <con:settings>
+              <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting>
+            </con:settings>
+            <con:encoding>UTF-8</con:encoding>
+            <con:endpoint>http://localhost:8080/catalog-service/CatalogService</con:endpoint>
+            <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:cat="http://globalbooks.com/catalog/v1">
+   <soapenv:Body>
+      <cat:getHealthStatus/>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+            <con:assertion type="SOAP Response" id="soap-response-assertion-test-4"/>
+            <con:assertion type="Response SLA" id="response-sla-assertion-test-4">
+              <con:configuration>
+                <timeout>5000</timeout>
+              </con:configuration>
+            </con:assertion>
+            <con:assertion type="Contains" id="contains-assertion-test">
+              <con:configuration>
+                <token>HEALTHY</token>
+                <ignoreCase>true</ignoreCase>
+                <useRegEx>false</useRegEx>
+              </con:configuration>
+            </con:assertion>
+          </con:request>
+        </con:config>
+      </con:testStep>
+    </con:testCase>
+  </con:testSuite>
+  <con:properties/>
+  <con:wssContainer/>
+  <con:oAuth2ProfileContainer/>
+  <con:oAuth1ProfileContainer/>
+</con:soapui-project> 

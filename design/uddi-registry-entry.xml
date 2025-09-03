@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<uddi:save_business generic="2.0" xmlns:uddi="urn:uddi-org:api_v2">
+    <authInfo/>
+    <businessEntity businessKey="uuid:12345678-1234-1234-1234-123456789012">
+        <name>GlobalBooks Inc.</name>
+        <description xml:lang="en">Global e-commerce platform for books and publications</description>
+        
+        <!-- Business Categories -->
+        <categoryBag>
+            <keyedReference 
+                tModelKey="uuid:CD153257-60A5-4F86-AF35-8B1B5C2B6C4F" 
+                keyName="E-commerce Platform" 
+                keyValue="51114000"/>
+            <keyedReference 
+                tModelKey="uuid:CD153257-60A5-4F86-AF35-8B1B5C2B6C4F" 
+                keyName="Book Retailer" 
+                keyValue="45121100"/>
+        </categoryBag>
+        
+        <!-- Business Services -->
+        <businessServices>
+            <businessService serviceKey="uuid:87654321-4321-4321-4321-210987654321" businessKey="uuid:12345678-1234-1234-1234-123456789012">
+                <name>CatalogService</name>
+                <description xml:lang="en">SOAP-based book catalog and inventory management service</description>
+                
+                <!-- Service Categories -->
+                <categoryBag>
+                    <keyedReference 
+                        tModelKey="uuid:CD153257-60A5-4F86-AF35-8B1B5C2B6C4F" 
+                        keyName="Catalog Service" 
+                        keyValue="84131800"/>
+                    <keyedReference 
+                        tModelKey="uuid:CD153257-60A5-4F86-AF35-8B1B5C2B6C4F" 
+                        keyName="Inventory Management" 
+                        keyValue="43232300"/>
+                </categoryBag>
+                
+                <!-- Binding Templates -->
+                <bindingTemplates>
+                    <bindingTemplate bindingKey="uuid:11111111-1111-1111-1111-111111111111" serviceKey="uuid:87654321-4321-4321-4321-210987654321">
+                        <description xml:lang="en">SOAP 1.1 binding for CatalogService</description>
+                        
+                        <!-- Access Point -->
+                        <accessPoint URLType="http">http://localhost:8080/catalog-service/CatalogService</accessPoint>
+                        
+                        <!-- TModel Instance Details -->
+                        <tModelInstanceDetails>
+                            <tModelInstanceInfo tModelKey="uuid:CD153257-60A5-4F86-AF35-8B1B5C2B6C4F">
+                                <description xml:lang="en">SOAP 1.1 Protocol</description>
+                                <instanceDetails>
+                                    <overviewDoc>
+                                        <description xml:lang="en">SOAP 1.1 Protocol Binding</description>
+                                        <overviewURL>http://www.w3.org/TR/soap/</overviewURL>
+                                    </overviewDoc>
+                                </instanceDetails>
+                            </tModelInstanceInfo>
+                        </tModelInstanceDetails>
+                    </bindingTemplate>
+                </bindingTemplates>
+            </businessService>
+        </businessServices>
+        
+        <!-- Publisher Assertions -->
+        <publisherAssertions>
+            <publisherAssertion>
+                <fromKey>uuid:12345678-1234-1234-1234-123456789012</fromKey>
+                <toKey>uuid:87654321-4321-4321-4321-210987654321</toKey>
+                <keyedReference 
+                    tModelKey="uuid:CD153257-60A5-4F86-AF35-8B1B5C2B6C4F" 
+                    keyName="Publisher" 
+                    keyValue="publisher"/>
+            </publisherAssertion>
+        </publisherAssertions>
+    </businessEntity>
+</uddi:save_business>
+
+<!-- TModel for SOAP 1.1 Protocol -->
+<uddi:save_tModel generic="2.0" xmlns:uddi="urn:uddi-org:api_v2">
+    <authInfo/>
+    <tModel tModelKey="uuid:CD153257-60A5-4F86-AF35-8B1B5C2B6C4F">
+        <name>SOAP 1.1 Protocol</name>
+        <description xml:lang="en">SOAP 1.1 Protocol Binding for Web Services</description>
+        <overviewDoc>
+            <description xml:lang="en">SOAP 1.1 Protocol Specification</description>
+            <overviewURL>http://www.w3.org/TR/soap/</overviewURL>
+        </overviewDoc>
+        <categoryBag>
+            <keyedReference 
+                tModelKey="uuid:CD153257-60A5-4F86-AF35-8B1B5C2B6C4F" 
+                keyName="Protocol" 
+                keyValue="protocol"/>
+        </categoryBag>
+    </tModel>
+</uddi:save_tModel>
+
+<!-- Service Discovery Information -->
+<!-- 
+    UDDI Registry Entry for GlobalBooks Inc. CatalogService
+    
+    This entry enables clients to:
+    1. Discover the CatalogService through UDDI queries
+    2. Obtain the service endpoint URL
+    3. Understand the service capabilities and categories
+    4. Access WSDL documentation for service consumption
+    
+    Key Components:
+    - Business Entity: GlobalBooks Inc.
+    - Business Service: CatalogService
+    - Binding Template: SOAP 1.1 endpoint
+    - TModel: SOAP 1.1 protocol specification
+    
+    Discovery Queries:
+    - Find by business name: "GlobalBooks Inc."
+    - Find by service name: "CatalogService"
+    - Find by category: "Catalog Service" or "Inventory Management"
+    - Find by protocol: "SOAP 1.1"
+    
+    Service Endpoint: http://localhost:8080/catalog-service/CatalogService
+    WSDL Location: http://localhost:8080/catalog-service/CatalogService?wsdl
+--> 

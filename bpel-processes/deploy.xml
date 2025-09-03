@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<deploy xmlns="http://www.apache.org/ode/schemas/dd/2007/03"
+         xmlns:bpws="http://docs.oasis-open.org/wsbpel/2.0/process/executable"
+         xmlns:ode="http://www.apache.org/ode/schemas/dd/2007/03">
+
+    <!-- Process Deployment -->
+    <process name="PlaceOrder">
+        <active>true</active>
+        <retired>false</retired>
+        <process-events generate="all"/>
+        <provide partnerLink="customer">
+            <service name="PlaceOrderService" port="PlaceOrderPort">
+                <endpoint xmlns="http://schemas.xmlsoap.org/ws/2004/08/addressing">
+                    <address>http://localhost:8080/ode/processes/PlaceOrder</address>
+                </endpoint>
+            </service>
+        </provide>
+        
+        <!-- Invoke Catalog Service -->
+        <invoke partnerLink="catalogService">
+            <service name="CatalogService" port="CatalogServicePort">
+                <endpoint xmlns="http://schemas.xmlsoap.org/ws/2004/08/addressing">
+                    <address>http://localhost:8080/catalog-service/CatalogService</address>
+                </endpoint>
+            </service>
+        </invoke>
+        
+        <!-- Invoke Orders Service -->
+        <invoke partnerLink="ordersService">
+            <service name="OrdersService" port="OrdersServicePort">
+                <endpoint xmlns="http://schemas.xmlsoap.org/ws/2004/08/addressing">
+                    <address>http://localhost:8081/orders-service/api/v1/orders</address>
+                </endpoint>
+            </service>
+        </invoke>
+        
+        <!-- Invoke Payments Service -->
+        <invoke partnerLink="paymentsService">
+            <service name="PaymentsService" port="PaymentsServicePort">
+                <endpoint xmlns="http://schemas.xmlsoap.org/ws/2004/08/addressing">
+                    <address>http://localhost:8082/payments-service/api/v1/payments</address>
+                </endpoint>
+            </service>
+        </invoke>
+        
+        <!-- Invoke Shipping Service -->
+        <invoke partnerLink="shippingService">
+            <service name="ShippingService" port="ShippingServicePort">
+                <endpoint xmlns="http://schemas.xmlsoap.org/ws/2004/08/addressing">
+                    <address>http://localhost:8083/shipping-service/api/v1/shipping</address>
+                </endpoint>
+            </service>
+        </invoke>
+    </process>
+
+    <!-- Partner Link Type Definitions -->
+    <partner-link-type name="CustomerOrderPT">
+        <role name="orderProcessor">
+            <portType name="ns5:CustomerOrderPT"/>
+        </role>
+    </partner-link-type>
+    
+    <partner-link-type name="CatalogServicePT">
+        <role name="catalogService">
+            <portType name="ns1:CatalogServicePT"/>
+        </role>
+    </partner-link-type>
+    
+    <partner-link-type name="OrdersServicePT">
+        <role name="ordersService">
+            <portType name="ns2:OrdersServicePT"/>
+        </role>
+    </partner-link-type>
+    
+    <partner-link-type name="PaymentsServicePT">
+        <role name="paymentsService">
+            <portType name="ns3:PaymentsServicePT"/>
+        </role>
+    </partner-link-type>
+    
+    <partner-link-type name="ShippingServicePT">
+        <role name="shippingService">
+            <portType name="ns4:ShippingServicePT"/>
+        </role>
+    </partner-link-type>
+
+    <!-- Service Endpoints -->
+    <service name="PlaceOrderService">
+        <port name="PlaceOrderPort" binding="ode:binding">
+            <ode:address>http://localhost:8080/ode/processes/PlaceOrder</ode:address>
+        </port>
+    </service>
+    
+    <service name="CatalogService">
+        <port name="CatalogServicePort" binding="ode:binding">
+            <ode:address>http://localhost:8080/catalog-service/CatalogService</ode:address>
+        </port>
+    </service>
+    
+    <service name="OrdersService">
+        <port name="OrdersServicePort" binding="ode:binding">
+            <ode:address>http://localhost:8081/orders-service/api/v1/orders</ode:address>
+        </port>
+    </service>
+    
+    <service name="PaymentsService">
+        <port name="PaymentsServicePort" binding="ode:binding">
+            <ode:address>http://localhost:8082/payments-service/api/v1/payments</ode:address>
+        </port>
+    </service>
+    
+    <service name="ShippingService">
+        <port name="ShippingServicePort" binding="ode:binding">
+            <ode:address>http://localhost:8083/shipping-service/api/v1/shipping</ode:address>
+        </port>
+    </service>
+
+    <!-- Configuration Properties -->
+    <property name="process.timeout" value="300000"/>
+    <property name="process.maxRetries" value="3"/>
+    <property name="process.retryDelay" value="5000"/>
+    <property name="catalog.service.timeout" value="30000"/>
+    <property name="orders.service.timeout" value="30000"/>
+    <property name="payments.service.timeout" value="60000"/>
+    <property name="shipping.service.timeout" value="30000"/>
+    
+    <!-- Monitoring and Logging -->
+    <property name="logging.level" value="INFO"/>
+    <property name="monitoring.enabled" value="true"/>
+    <property name="metrics.collection" value="true"/>
+    
+    <!-- Error Handling -->
+    <property name="fault.handling.strategy" value="compensation"/>
+    <property name="compensation.enabled" value="true"/>
+    <property name="dead.letter.queue" value="orders-dlq"/>
+    
+    <!-- Performance Tuning -->
+    <property name="thread.pool.size" value="20"/>
+    <property name="max.concurrent.processes" value="100"/>
+    <property name="process.instance.timeout" value="3600000"/>
+    
+    <!-- Security -->
+    <property name="security.enabled" value="true"/>
+    <property name="ws.security.enabled" value="true"/>
+    <property name="oauth2.enabled" value="true"/>
+    
+    <!-- Persistence -->
+    <property name="persistence.enabled" value="true"/>
+    <property name="database.type" value="h2"/>
+    <property name="database.url" value="jdbc:h2:./ode-db"/>
+    <property name="database.username" value="ode"/>
+    <property name="database.password" value="ode123"/>
+    
+    <!-- Deployment Information -->
+    <property name="deployment.timestamp" value="2025-08-31T21:45:00"/>
+    <property name="deployment.version" value="1.0.0"/>
+    <property name="deployment.environment" value="development"/>
+    <property name="deployment.description" value="GlobalBooks PlaceOrder BPEL Process Deployment"/>
+
+</deploy> 

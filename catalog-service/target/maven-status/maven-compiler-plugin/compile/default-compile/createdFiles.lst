@@ -1,0 +1,13 @@
+com\globalbooks\catalog\PriceLookupResponse.class
+com\globalbooks\catalog\InventoryUpdateResponse.class
+com\globalbooks\catalog\SearchCriteria.class
+com\globalbooks\catalog\BookNotFoundException.class
+com\globalbooks\catalog\Book.class
+com\globalbooks\catalog\SimpleCatalogService.class
+com\globalbooks\catalog\CatalogServiceException.class
+com\globalbooks\catalog\CatalogService.class
+com\globalbooks\catalog\controller\CatalogRestController.class
+com\globalbooks\catalog\BookAvailability.class
+com\globalbooks\catalog\BookSearchResponse.class
+com\globalbooks\catalog\WorkingCatalogService.class
+com\globalbooks\catalog\MinimalCatalogService.class

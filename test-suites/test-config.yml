@@ -1,0 +1,290 @@
+# GlobalBooks Inc. - Test Configuration
+# Centralized configuration for all test suites
+
+test:
+  # Test Environment Configuration
+  environments:
+    local:
+      base_url: http://localhost
+      catalog_port: 8080
+      orders_port: 8081
+      payments_port: 8082
+      shipping_port: 8083
+      rabbitmq_port: 15672
+      h2_console_port: 8080
+      
+    staging:
+      base_url: https://staging.globalbooks.com
+      catalog_port: 443
+      orders_port: 443
+      payments_port: 443
+      shipping_port: 443
+      rabbitmq_port: 15672
+      
+    production:
+      base_url: https://api.globalbooks.com
+      catalog_port: 443
+      orders_port: 443
+      payments_port: 443
+      shipping_port: 443
+      rabbitmq_port: 15672
+
+  # Test Data Configuration
+  data:
+    # Sample Books for Testing
+    books:
+      - isbn: "978-0-7475-3269-9"
+        title: "Harry Potter and the Philosopher's Stone"
+        author: "J.K. Rowling"
+        publisher: "Bloomsbury"
+        publication_year: 1997
+        price: 12.99
+        category: "Fantasy"
+        description: "A young wizard discovers his magical heritage"
+        inventory_count: 50
+        
+      - isbn: "978-0-7475-3849-3"
+        title: "Harry Potter and the Chamber of Secrets"
+        author: "J.K. Rowling"
+        publisher: "Bloomsbury"
+        publication_year: 1998
+        price: 13.99
+        category: "Fantasy"
+        description: "The second year at Hogwarts School of Witchcraft and Wizardry"
+        inventory_count: 45
+        
+      - isbn: "978-0-7475-4625-2"
+        title: "Harry Potter and the Prisoner of Azkaban"
+        author: "J.K. Rowling"
+        publisher: "Bloomsbury"
+        publication_year: 1999
+        price: 14.99
+        category: "Fantasy"
+        description: "The third year at Hogwarts with new challenges"
+        inventory_count: 40
+        
+      - isbn: "978-0-316-06527-0"
+        title: "The Da Vinci Code"
+        author: "Dan Brown"
+        publisher: "Doubleday"
+        publication_year: 2003
+        price: 15.99
+        category: "Thriller"
+        description: "A murder in the Louvre leads to a mystery"
+        inventory_count: 35
+        
+      - isbn: "978-0-7432-4722-1"
+        title: "The Kite Runner"
+        author: "Khaled Hosseini"
+        publisher: "Riverhead Books"
+        publication_year: 2003
+        price: 16.99
+        category: "Fiction"
+        description: "A story of redemption and friendship"
+        inventory_count: 30
+
+    # Sample Orders for Testing
+    orders:
+      - order_id: "ORD-001-2025"
+        customer_id: "CUST-001"
+        customer_name: "John Doe"
+        customer_email: "john.doe@example.com"
+        items:
+          - isbn: "978-0-7475-3269-9"
+            quantity: 2
+            unit_price: 12.99
+        total_amount: 25.98
+        status: "PENDING"
+        
+      - order_id: "ORD-002-2025"
+        customer_id: "CUST-002"
+        customer_name: "Jane Smith"
+        customer_email: "jane.smith@example.com"
+        items:
+          - isbn: "978-0-7475-3849-3"
+            quantity: 1
+            unit_price: 13.99
+          - isbn: "978-0-316-06527-0"
+            quantity: 1
+            unit_price: 15.99
+        total_amount: 29.98
+        status: "CONFIRMED"
+
+    # Sample Users for Security Testing
+    users:
+      - username: "testuser"
+        password: "testpass"
+        email: "test@globalbooks.com"
+        roles: ["USER"]
+        enabled: true
+        
+      - username: "adminuser"
+        password: "adminpass"
+        email: "admin@globalbooks.com"
+        roles: ["USER", "ADMIN"]
+        enabled: true
+        
+      - username: "apiuser"
+        password: "apipass"
+        email: "api@globalbooks.com"
+        roles: ["API_USER"]
+        enabled: true
+
+  # Test Configuration
+  configuration:
+    # SOAP UI Test Settings
+    soapui:
+      timeout: 5000
+      max_retries: 3
+      retry_delay: 1000
+      validate_responses: true
+      validate_schemas: true
+      log_requests: true
+      log_responses: true
+      
+    # Postman Test Settings
+    postman:
+      timeout: 10000
+      max_retries: 3
+      retry_delay: 1000
+      validate_status_codes: true
+      validate_response_schemas: true
+      log_requests: true
+      log_responses: true
+      
+    # Load Test Settings
+    load_testing:
+      concurrent_users: [10, 25, 50, 100]
+      test_duration: 300  # 5 minutes
+      ramp_up_time: 30    # 30 seconds
+      think_time: 2       # 2 seconds
+      max_response_time: 2000  # 2 seconds
+      max_error_rate: 0.05    # 5%
+      
+    # Performance Thresholds
+    performance:
+      response_time:
+        p50: 100    # 50% of requests under 100ms
+        p90: 200    # 90% of requests under 200ms
+        p95: 500    # 95% of requests under 500ms
+        p99: 1000   # 99% of requests under 1s
+        
+      throughput:
+        min_requests_per_second: 10
+        target_requests_per_second: 50
+        
+      availability:
+        min_uptime: 0.995  # 99.5%
+        max_downtime: 0.005  # 0.5%
+
+  # Security Test Configuration
+  security:
+    # OAuth2 Test Settings
+    oauth2:
+      client_id: "test-client"
+      client_secret: "test-secret"
+      scope: "read write"
+      grant_type: "password"
+      token_endpoint: "/oauth2/token"
+      resource_endpoint: "/api/v1/orders"
+      
+    # WS-Security Test Settings
+    ws_security:
+      username: "testuser"
+      password: "testpass"
+      use_timestamp: true
+      use_nonce: true
+      
+    # Penetration Test Settings
+    penetration:
+      sql_injection: true
+      xss_testing: true
+      csrf_testing: true
+      authentication_bypass: true
+      authorization_bypass: true
+      input_validation: true
+
+  # Test Execution Configuration
+  execution:
+    # Test Suite Execution Order
+    test_suites:
+      - name: "Unit Tests"
+        priority: 1
+        parallel: true
+        
+      - name: "Integration Tests"
+        priority: 2
+        parallel: false
+        
+      - name: "Security Tests"
+        priority: 3
+        parallel: false
+        
+      - name: "Performance Tests"
+        priority: 4
+        parallel: true
+        
+      - name: "End-to-End Tests"
+        priority: 5
+        parallel: false
+        
+    # Test Data Management
+    data_management:
+      setup_before_suite: true
+      cleanup_after_suite: true
+      isolate_test_data: true
+      use_transactions: true
+      
+    # Reporting Configuration
+    reporting:
+      generate_html_report: true
+      generate_junit_report: true
+      generate_performance_report: true
+      include_screenshots: true
+      include_logs: true
+      send_email_notifications: false
+
+  # Integration Test Configuration
+  integration:
+    # Service Communication Tests
+    service_communication:
+      test_rabbitmq_queues: true
+      test_rest_endpoints: true
+      test_soap_endpoints: true
+      test_bpel_processes: true
+      
+    # Database Integration Tests
+    database:
+      test_connections: true
+      test_transactions: true
+      test_data_consistency: true
+      test_performance: true
+      
+    # External Service Tests
+    external_services:
+      test_payment_gateway: false  # Mock in test environment
+      test_shipping_carriers: false  # Mock in test environment
+      test_email_service: false  # Mock in test environment
+
+  # Monitoring and Observability
+  monitoring:
+    # Health Check Configuration
+    health_checks:
+      enabled: true
+      interval: 30  # seconds
+      timeout: 10   # seconds
+      retries: 3
+      
+    # Metrics Collection
+    metrics:
+      collect_response_times: true
+      collect_throughput: true
+      collect_error_rates: true
+      collect_resource_usage: true
+      
+    # Alerting Configuration
+    alerting:
+      enabled: false
+      response_time_threshold: 2000  # ms
+      error_rate_threshold: 0.05     # 5%
+      availability_threshold: 0.995  # 99.5% 
